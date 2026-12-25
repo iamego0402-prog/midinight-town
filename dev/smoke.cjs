@@ -19,6 +19,13 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
   assert.match(page,/<title>零点小镇.*本地开发/);
   assert.doesNotMatch(page,/id="nowCover"/);
   assert.match(page,/当前旅人[\s\S]*?id="travelerCount"/);
+  const scene=await (await fetch(url+'/scene.js')).text();
+  // Check the bundled room + scene together, including keyboard access without music.
+  new (require('node:vm').Script)(scene,{filename:'scene.js'});
+  const props=page.match(/<form class="propKeys"[^>]*>([\s\S]*?)<\/form>/)[1];
+  assert.deepEqual([...props.matchAll(/data-prop="([^"]+)"/g)].map(m=>m[1]),
+   ['snow','mint','berry','wine','violet','post','sled']);
+  assert.match(page,/id="fortune" aria-live="polite"/);
   const player=await (await fetch(url+'/player.js')).text();
   assert.doesNotMatch(player,/<img/);
   assert.match(player,/changeLabel\(track\)/);

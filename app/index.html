@@ -15,7 +15,18 @@
 <canvas id="sn-land" aria-label="飘雪的小镇广场，中央有一棵积雪的云杉"></canvas>
 <canvas id="scene-zoom" hidden aria-hidden="true"></canvas>
 <button id="sn-tree" aria-label="圣诞树。拖动画面平移，选择表情后可用方向键调整位置，回车挂上。"></button>
-<div id="canopy" role="group" aria-label="树上的祝福"></div><div class="lightveil" hidden></div>
+<div id="canopy" role="group" aria-label="树上的祝福"></div>
+<div id="fortune" aria-live="polite" aria-atomic="true" hidden><div><span></span><i aria-hidden="true"></i></div></div>
+<form class="propKeys" aria-label="雪地里的小惊喜">
+  <button data-prop="snow">和雪人打招呼</button>
+  <button data-prop="mint">开合青绿礼盒</button>
+  <button data-prop="berry">开合绯红礼盒</button>
+  <button data-prop="wine">开合深红礼盒</button>
+  <button data-prop="violet">开合紫罗兰礼盒</button>
+  <button data-prop="post">呼唤知更鸟</button>
+  <button data-prop="sled">摇响雪橇铃</button>
+</form>
+<div class="lightveil" hidden></div>
 <div class="mapWrap" hidden><canvas width="80" height="84" aria-label="当前视野在整棵树上的位置" id="insetTree"></canvas></div>
 <button class="mine" id="pin" hidden type="button" aria-label="我的挂饰，拖动换位置，点击修改，可用方向键移动"><canvas aria-hidden="true"></canvas></button>
 <div class="brand">
