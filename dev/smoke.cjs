@@ -19,7 +19,11 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
   assert.match(page,/<title>零点小镇.*本地开发/);
   assert.doesNotMatch(page,/id="nowCover"/);
   assert.match(page,/当前旅人[\s\S]*?id="travelerCount"/);
-  assert.doesNotMatch(await (await fetch(url+'/player.js')).text(),/<img|track\.cover/);
+  const player=await (await fetch(url+'/player.js')).text();
+  assert.doesNotMatch(player,/<img/);
+  assert.match(player,/changeLabel\(track\)/);
+  assert.match(player,/track\.cover/);
+  assert.match(page,/<canvas id="recordArt"/);
   const board=page.match(/<section [^>]*id="commons"[^>]*>([\s\S]*?)<\/section>/)[1];
   assert.match(board,/id="mapTab"[^>]*>祝福地图/);
   assert.doesNotMatch(board,/id="chat(Tab|Body|Message)"/);

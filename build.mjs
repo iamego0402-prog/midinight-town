@@ -16,11 +16,22 @@ const approved=Object.fromEntries(playlist.flatMap(track=>[track.audio,track.cov
  assert(entry?.bytes>0&&/^[a-f0-9]{64}$/.test(entry.sha256),'Missing media: '+url);
  return [url,entry]
 }));
+// Optional, locally built record labels. Never ship images outside the active playlist.
+const cachePath='outputs/disc-labels.json';
+const cache=fs.existsSync(cachePath)?JSON.parse(read(cachePath)):{};
+const labels={};
+for(const {cover} of playlist){
+ const data=cache[approved[cover].sha256];
+ if(!data)continue;
+ assert(data.length<32768&&/^data:image\/webp;base64,[a-zA-Z0-9+/]+=*$/.test(data));
+ labels[cover]=data
+}
+console.log('Record labels:',Object.keys(labels).length);
 const assets={
  '/music/playlist.json':['application/json',JSON.stringify(playlist)],
  '/':['text/html',html],
  '/scene.js':['application/javascript',read('app/online.js')+'\n'+client],
- '/player.js':['application/javascript',read('app/player.js')],
+ '/player.js':['application/javascript',read('app/player.js').replace('/*DISC_LABELS*/{}',()=>JSON.stringify(labels))],
  '/winter.css':['text/css',read('app/winter.css')]
 };
 const source=read('worker.mjs').replace('/*REGIONS*/{}',()=>JSON.stringify(regions)).replace('/*BROWSER_FILES*/{}',()=>JSON.stringify(assets))

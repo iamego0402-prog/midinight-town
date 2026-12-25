@@ -8,6 +8,44 @@
  const label=(button,text)=>{button.setAttribute('aria-label',text);button.title=text};
  const subtitle=t=>t.artist||t.album;
  const rows=[];
+ const labels=/*DISC_LABELS*/{};
+ const disc=el('recordArt'),fallback=document.createElement('canvas');
+ fallback.width=disc.width;fallback.height=disc.height;
+ fallback.getContext('2d').drawImage(disc,0,0);
+ disc.width=disc.height=96;
+ const ink=disc.getContext('2d');
+ let pendingCover=null;
+ function paintLabel(image){
+  const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height;
+  const side=Math.min(w,h);
+  ink.imageSmoothingEnabled=image!==fallback;
+  ink.imageSmoothingQuality='high';
+  ink.clearRect(0,0,disc.width,disc.height);
+  ink.drawImage(image,(w-side)/2,(h-side)/2,side,side,0,0,disc.width,disc.height)
+ }
+ paintLabel(fallback);
+ function changeLabel(track){
+  if(pendingCover){
+   pendingCover.onload=pendingCover.onerror=null;
+   pendingCover.removeAttribute('src');pendingCover=null
+  }
+  delete disc.dataset.cover;
+  paintLabel(fallback);
+  const cover=track.cover;
+  if(!cover)return;
+  const image=pendingCover=new Image();
+  image.decoding='async';image.fetchPriority='low';
+  image.onload=()=>{
+   if(image!==pendingCover)return;
+   paintLabel(image);disc.dataset.cover=cover;pendingCover=null
+  };
+  image.onerror=()=>{
+   if(image!==pendingCover)return;
+   if(image.src.startsWith('data:'))image.src=cover;
+   else pendingCover=null
+  };
+  image.src=labels[cover]||cover
+ }
  let tracks=[],index=-1,started=false,request=0,wanted=false,watchdog=0,retries=0;
  audio.volume=.42;
  function report(text=''){
@@ -63,6 +101,7 @@
   el('nowArtist').textContent=subtitle(track);
   el('nowArtist').title=track.album;
   loadTrack();
+  changeLabel(track);
   report();controls();position();reveal()
  }
  function waitForGesture(waiting){

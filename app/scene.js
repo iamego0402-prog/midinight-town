@@ -83,7 +83,7 @@ let flakes=[],sparks=[],lights=[],smokes=[],motes=[],skin=0,bulbs=[],walkers=[],
 const turntable=$('.phonograph'),deck=$('#vinylArt'),recordToggle=$('#recordToggle'),recordNext=$('#recordNext'),recordMute=$('#recordMute'),discImage=$('#recordArt'),audio=$('#townAudio');
 const vinyl={playing:false,rotation:0,arm:0,rate:0,hover:'',last:0,dirty:true};
 const baseplate=document.createElement('canvas');
-// A rotating pixel label that doesn't load a new image on every track change.
+// Default label while the current artwork loads or when a track has no cover.
 setup(discImage,21,21);
 r(0,0,21,21,'#195677');
 for(const [x,y] of [[2,8],[16,5],[5,3],[18,13],[7,18]])star(x,y,paint.W,1);
