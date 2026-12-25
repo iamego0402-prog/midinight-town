@@ -5,3 +5,14 @@ dist/
 .dev.vars*
 outputs/
 .wrangler/
+local-music/
+*.sqlite*
+*.db
+*.m4a
+*.mp3
+*.wav
+*.ogg
+*.pem
+*.key
+*.log
+*.zip

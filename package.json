@@ -1,0 +1,12 @@
+{
+  "name": "midinight-town",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node dev/server.cjs",
+    "dev": "node dev/server.cjs",
+    "build": "node build.mjs",
+    "test": "node build.mjs && node dev/test.cjs && node dev/smoke.cjs"
+  }
+}
