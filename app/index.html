@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>零点邮局 · 冬日广场</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/winter.css">
+<script src="/scene.js" defer></script>
+<script src="/player.js" defer></script>
+</head>
+<body>
+<main>
+<div id="wintergrove" lang="zh-CN">
+<div class="town" aria-label="零点邮局 · 冬日广场">
+<canvas id="sn-land" aria-label="飘雪的小镇广场，中央有一棵积雪的云杉"></canvas>
+<canvas id="scene-zoom" hidden aria-hidden="true"></canvas>
+<button id="sn-tree" aria-label="圣诞树。拖动画面平移，选择表情后可用方向键调整位置，回车挂上。"></button>
+<div id="canopy" role="group" aria-label="树上的祝福"></div><div class="lightveil" hidden></div>
+<div class="mapWrap" hidden><canvas width="80" height="84" aria-label="当前视野在整棵树上的位置" id="insetTree"></canvas></div>
+<button class="mine" id="pin" hidden type="button" aria-label="我的挂饰，拖动换位置，点击修改，可用方向键移动"><canvas aria-hidden="true"></canvas></button>
+<div class="brand">
+  <canvas id="sn-logo" aria-hidden="true"></canvas><canvas id="sn-word" role="img" aria-label="零点邮局"></canvas>
+  <div class="clockBox">
+    <div class="countdown" role="timer" aria-live="off">
+      <div class="countdownTitle">跨年倒计时</div>
+      <canvas id="sn-countdown" width="74" height="9" aria-hidden="true"></canvas>
+    </div>
+  </div>
+  <button type="button" id="openInbox" aria-haspopup="dialog" hidden>✉ 我的新年信</button>
+</div>
+<div class="phonograph" role="group" aria-label="黑胶唱机">
+  <canvas id="vinylArt" width="80" height="46" aria-hidden="true"></canvas>
+  <div class="recordLabel" aria-hidden="true"><img id="recordArt" alt=""></div>
+  <audio id="townAudio" preload="metadata"></audio>
+  <button id="recordToggle" type="button" class="cursor-interaction" aria-label="打开播放列表" aria-expanded="false" aria-controls="playlist" title="播放列表"></button>
+  <button id="recordMute" type="button" class="cursor-interaction" aria-label="静音" aria-pressed="false" title="静音"></button>
+  <button id="recordNext" type="button" class="cursor-interaction" aria-label="下一首" title="下一首"></button>
+  <section id="playlist" aria-label="播放列表" hidden>
+   <header><i aria-hidden="true"></i><strong>播放列表</strong><small id="trackCount"></small><button id="closeList" type="button" aria-label="关闭播放列表">×</button></header>
+   <div class="nowPlaying">
+    <img id="nowCover" alt="">
+    <div aria-live="polite"><strong id="nowTitle">正在载入…</strong><small id="nowArtist"></small></div>
+    <button id="playSong" aria-label="播放" title="播放" type="button"><i aria-hidden="true"></i></button>
+   </div>
+   <div class="seekRow"><span id="elapsed">0:00</span><input type="range" id="seekSong" aria-label="播放进度" min="0" max="1" value="0" step="0.1"><span id="totalTime">0:00</span></div>
+   <p id="playerError" role="status" hidden></p>
+   <ol id="trackList" aria-label="歌曲"></ol>
+  </section>
+</div>
+<nav class="townNav" aria-label="小镇互动">
+ <button type="button" id="openBoard" class="wood cursor-interaction" aria-label="小镇公告牌"><canvas id="boardSymbol" aria-hidden="true"></canvas>公告牌</button>
+ <button type="button" id="openChat" class="wood cursor-interaction" aria-label="广场"><canvas id="chatSymbol" aria-hidden="true"></canvas>广场</button>
+ <button type="button" id="openTracks" class="wood cursor-interaction" aria-label="我的足迹" aria-haspopup="dialog" aria-controls="footprints" title="我的足迹"><canvas id="bootSymbol" aria-hidden="true"></canvas>足迹</button>
+</nav>
+
+<div class="groupTools" aria-label="场景缩放">
+<button class="wood big cursor-interaction" id="sn-plus" aria-label="放大场景">＋</button>
+<button class="wood cursor-interaction" id="sn-reset" aria-label="回到全景" title="拖动场景查看四周，点此回到全景"><small>场景</small><span>1×</span></button>
+<button class="wood big cursor-interaction" id="sn-minus" aria-label="缩小场景">−</button>
+</div>
+<div class="shelf">
+  <div class="tip" aria-live="polite"><b id="quota" aria-label="今日已挂数量">今日 0/1</b><span id="sn-tip">拖一个表情到树上，点篮子选更多</span><button class="cursor-interaction" id="mineGo" hidden>定位</button><button class="cursor-interaction" id="sn-edit" hidden>修改</button><button class="cursor-interaction" id="sn-remove" hidden>删除</button><button id="restoreOwn" class="cursor-interaction" hidden>撤销删除</button></div>
+  <div class="goods">
+    <button id="more" class="cursor-interaction" aria-label="打开表情篮" aria-expanded="false" aria-controls="sn-tray"><canvas id="sn-basket"></canvas><span class="emoji" aria-hidden="true">🎄🍬</span><b>更多</b></button>
+    <div class="rack" role="group" aria-label="常用表情"></div>
+  </div>
+  <section id="sn-tray" class="tray" aria-label="表情篮" hidden>
+    <div class="trayhead"><span id="sn-tray-head">挑一枚表情，直接拖到树枝上</span><button class="cursor-interaction" id="trayHide" aria-label="收起表情篮">×</button></div>
+    <div class="tabs" role="group" aria-label="表情分类"></div>
+    <input type="search" id="flagFind" aria-label="按国家或地区搜索旗帜" placeholder="搜索国家、地区或两位代码" autocomplete="off" hidden>
+    <div class="choices"></div>
+    <div class="pages" hidden><button id="pgPrev" class="cursor-interaction" aria-label="上一页">上一页</button><span id="pgNum" aria-live="polite"></span><button id="pgNext" class="cursor-interaction" aria-label="下一页">下一页</button></div>
+    <small class="flagNotice" hidden>旗帜兼容字体来自 <a href="https://github.com/talkjs/country-flag-emoji-polyfill" target="_blank" rel="noopener noreferrer">Twemoji</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small>
+    <div class="keys" hidden>
+      <input id="from-ime" maxlength="48" aria-label="输入一个 Emoji" type="text" autocomplete="off" placeholder="输入一个 Emoji">
+      <button id="sn-custom" aria-label="拖动自选表情" class="slot" disabled><span class="emoji">＋</span></button>
+      <small aria-live="polite">用设备自带的表情键盘输入，再拖动右侧表情。</small>
+    </div>
+  </section>
+</div>
+<span id="carry" hidden aria-hidden="true"><canvas aria-hidden="true"></canvas></span>
+<div class="shade" hidden>
+  <section id="compose" class="paper" role="dialog" aria-modal="true" aria-labelledby="sn-title">
+    <button class="close cursor-interaction" aria-label="关闭">×</button>
+    <span class="emoji" id="sn-stamp"></span>
+    <h2 id="sn-title">写给未谋面的你</h2>
+    <div class="letter" id="sn-write">
+      <div class="sizeLine"><label for="actualScale">挂饰大小</label><div><input id="actualScale" aria-label="挂饰大小" type="range" min="5" max="200" step="5" value="100"><div class="scaleLimits" aria-hidden="true"><span>5%</span><span>200%</span></div></div><output for="actualScale">100%</output></div>
+      <label><textarea aria-label="新年祝福，最多60字" maxlength="60" placeholder="希望明年的你……"></textarea></label>
+      <div class="row">
+        <label>署名（选填）<input type="text" maxlength="12" placeholder="独行的旅人" autocomplete="off"></label>
+        <label class="region">地区（选填）<select><option value="">不显示</option></select></label>
+      </div>
+      <small class="dailyHint" id="publishHint">挂上后，其他人可以查看祝福和选填信息。</small>
+      <small class="dailyPreview">每天一枚 · 北京时间零点更新</small>
+      <div class="moreActions"><button class="wood cursor-interaction" id="sn-unpin" hidden>删除</button><button class="wood red cursor-interaction" id="sn-send" disabled>挂上祝福</button></div>
+    </div>
+
+  </section>
+  <section class="paper postcard" id="reader" role="dialog" aria-modal="true" aria-labelledby="readerName" hidden>
+    <div class="inside">
+      <button id="readerClose" type="button" class="close cursor-interaction" aria-label="关闭留言">×</button>
+      <div class="byline">
+        <div id="readerIcon" class="emoji postStamp"></div>
+        <div><h2 id="readerName"></h2><div class="regionName" id="regionLine"><span id="readerFlag" class="emoji"></span><span id="readerRegion"></span></div></div>
+      </div>
+      <p id="readerText" class="publicText"></p>
+      <div class="stamping"><time id="readerTime"></time><span id="readerKind" class="postMark">小镇祝福</span></div>
+      <div class="readActions">
+        <button id="inspectBranch" class="wood cursor-interaction" hidden>放大这片树枝</button>
+        <button id="pickMine" class="wood cursor-interaction" hidden>调整挂饰</button>
+        <button id="returnTree" class="wood red cursor-interaction">回到树下</button>
+      </div>
+    </div>
+  </section>
+  <section id="footprints" class="paper" role="dialog" aria-modal="true" aria-labelledby="footTitle" hidden>
+    <header class="footHead">
+      <canvas id="footSky" width="232" height="39" aria-hidden="true"></canvas>
+      <h2 id="footTitle">我的足迹</h2>
+      <button type="button" id="footClose" class="close cursor-interaction" aria-label="关闭我的足迹">×</button>
+    </header>
+    <div class="footTabs" role="group" aria-label="足迹分类">
+      <button id="footSent" type="button" aria-pressed="true" aria-controls="footList">我的挂饰 <span>0</span></button>
+      <button id="footMail" type="button" aria-pressed="false" aria-controls="footList">新年信 <span>0</span></button>
+    </div>
+    <div class="roomScroll" id="footScroll">
+      <ol id="footList" aria-label="我的挂饰"></ol>
+      <div id="footEmpty" hidden>
+        <canvas id="footArt" aria-hidden="true"></canvas>
+        <strong></strong><p></p>
+        <button type="button" class="wood red cursor-interaction" id="footFirst">去挂祝福</button>
+      </div>
+    </div>
+    <footer id="footInfo" role="status"></footer>
+  </section>
+  <section class="paper commons" id="commons" role="dialog" aria-modal="true" aria-label="小镇公告牌与广场" hidden>
+   <div class="roomBar">
+    <button type="button" id="boardTab" aria-pressed="true" aria-controls="boardBody" class="cursor-interaction">小镇公告牌</button>
+    <button type="button" id="chatTab" aria-pressed="false" aria-controls="chatBody" class="cursor-interaction">广场</button>
+    <button type="button" id="roomClose" aria-label="离开，回到树下" class="close cursor-interaction">×</button>
+   </div>
+   <div class="roomSub"><span id="roomHint">精选祝福 · 按点赞数排名</span><span id="roomState">正在连接…</span></div>
+   <div class="roomBody" id="boardBody">
+    <ol class="roomScroll postRanks" aria-label="精选留言排行榜"></ol>
+   </div>
+   <div class="roomBody" id="chatBody" hidden>
+    <div class="roomScroll chatLog" role="log" aria-live="polite" aria-label="广场消息"></div>
+    <div class="chatInput" role="group" aria-label="发布评论">
+     <input id="chatMessage" type="text" aria-label="聊天内容，最多100字" maxlength="100" placeholder="和大家聊两句…" enterkeyhint="send">
+     <button class="wood red cursor-interaction" type="button" id="postChat" disabled>发送</button>
+    </div>
+   </div>
+  </section>
+</div>
+</div>
+<div class="midnight" hidden role="dialog" aria-modal="true" aria-label="零点邮局 · 跨年烟花">
+ <canvas id="nightSky" aria-label="树上的祝福化作星火，飞向夜空绽放成烟花。"></canvas>
+ <article id="nightLetter" aria-labelledby="mailTitle" tabindex="-1" hidden>
+  <header class="letterHead">
+   <div><b id="mailTitle">给陌生的你</b><div class="postDate">零点邮局 · <time id="mailDate"></time></div></div>
+   <div class="stampGroup" aria-hidden="true">
+    <svg width="59" height="25" viewBox="0 0 59 25" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5q7-6 15 0t15 0t15 0t15 0M1 12q7-6 15 0t15 0t15 0t15 0M1 19q7-6 15 0t15 0t15 0t15 0"/></svg>
+    <span class="letterStamp emoji" id="mailIcon"></span>
+   </div>
+  </header>
+  <p id="mailText" dir="auto"></p>
+  <footer class="letterFoot">
+   <small id="mailKind"></small>
+   <div class="mailByline"><bdi id="mailName"></bdi><span id="mailPlace" hidden><span class="emoji" id="mailFlag"></span><span id="mailRegion"></span></span></div>
+  </footer>
+ </article>
+ <canvas id="mailFace" aria-hidden="true" hidden></canvas>
+ <button type="button" id="openMail" aria-label="拆开新年祝福" hidden><span>点击拆信</span></button>
+ <span id="postStatus" role="status"></span>
+ <button type="button" id="leaveNight" aria-label="退出跨年烟花" title="返回广场">×</button>
+ <div id="nightActions" hidden>
+  <button type="button" id="againNight" class="wood">再看一次</button>
+  <button type="button" id="backToTown" class="wood red">回到广场</button>
+ </div>
+</div>
+</div>
+</main>
+</body>
+</html>
