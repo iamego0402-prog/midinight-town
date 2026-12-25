@@ -145,6 +145,13 @@ button:disabled{cursor:default}
 #wintergrove #sn-tree,#wintergrove #scene-zoom,#wintergrove #canopy,#wintergrove .lightveil{position:absolute;inset:0;width:100%;height:100%}
 #wintergrove #sn-tree{touch-action:none;cursor:grab;-webkit-touch-callout:none}
 #wintergrove #sn-tree:active{translate:none;cursor:grabbing}
+#wintergrove #sn-tree.prop-hover{cursor:pointer}
+#wintergrove .propKeys button{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:3;white-space:nowrap;background:#fff2cc;color:#522639;font-weight:bold;padding:7px 12px;border:3px solid #452035;box-shadow:inset 0 0 0 2px #e38d49}
+#wintergrove .propKeys button:not(:focus){clip-path:inset(50%);height:1px;width:1px;overflow:hidden;padding:0;pointer-events:none}
+#wintergrove #fortune{position:absolute;left:0;top:0;width:max-content;max-width:calc(100% - 16px);z-index:1;pointer-events:none;color:#522639;font-size:13px;font-weight:800;line-height:18px;text-align:center}
+#wintergrove #fortune>div{position:relative;background:#fff2cc;padding:7px 12px;box-shadow:0 -3px #452035,0 3px #452035,-3px 0 #452035,3px 0 #452035,inset 0 0 0 2px #e38d49,3px 6px #45203566}
+#wintergrove #fortune i{position:absolute;left:var(--tail);bottom:-4px;width:12px;height:4px;margin-left:-6px;background:#fff2cc;box-shadow:-3px 0 #452035,3px 0 #452035,0 3px #452035,0 6px #45203566}
+#wintergrove #fortune i:after{content:"";position:absolute;left:3px;top:3px;width:6px;height:3px;background:#e38d49;box-shadow:-3px 0 #452035,3px 0 #452035,0 3px #452035,0 6px #45203555}
 #wintergrove .lightveil{pointer-events:none;background:linear-gradient(#171637 0%,#171637ed 9%,#171637a8 15%,transparent 24%,transparent 67%,#171637d9 81%,#171637ef 100%)}
 #wintergrove .mapWrap{position:absolute;z-index:1;top:13%;left:2.8%;border:2px solid #563044;box-shadow:0 0 0 2px #ffca77,0 4px #461e31;background:#1c214a;pointer-events:none}
 #wintergrove #insetTree{width:78px;height:82px}
@@ -579,6 +586,17 @@ button:disabled{cursor:default}
  #wintergrove .shelf{zoom:.72}
  #wintergrove .closer .mapWrap{bottom:4%}
 }
+/* Leave the two front parcels clear of the existing tip on short displays. */
+@media (orientation:landscape){
+ @container(max-width:720px){
+  #wintergrove .shelf{bottom:clamp(10px,calc(12cqw - 58px),31px)}
+ }
+}
+@media (orientation:portrait){
+ @container(max-width:300px){
+  #wintergrove .groupTools{zoom:.84}
+ }
+}
 @media (orientation:portrait) and (min-width:485px){
  #wintergrove .townNav,#wintergrove .groupTools{top:27%}
  #wintergrove .shelf{bottom:7%}
@@ -593,4 +611,43 @@ button:disabled{cursor:default}
 @container (max-width:355px){
  #wintergrove .paper .row{grid-template-columns:minmax(0,1fr);gap:6px}
  #wintergrove .paper .row label{grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto;align-items:center}
+}
+
+/* Keep a clear strip of snow between the toys and the touch controls. */
+@media (orientation:portrait){
+ #wintergrove .shelf{bottom:clamp(16px,5.5cqw,32px);gap:7px}
+ @container(max-width:315px){
+  #wintergrove .rack .slot{width:43px}
+  #wintergrove .goods{gap:8px}
+  #wintergrove .shelf{bottom:13px}
+ }
+}
+@media (orientation:landscape){
+ @container(max-width:500px){
+  #wintergrove .rack .slot:nth-child(n+5){display:none}
+  #wintergrove .groupTools,#wintergrove .townNav{zoom:.68}
+ }
+}
+
+/* Keep the snowman's hat clear even on short phones. */
+@media (orientation:portrait){
+ @container(max-width:369px){
+  #wintergrove .townNav{top:25%;grid-auto-rows:44px;gap:8px}
+  #wintergrove .townNav canvas{width:19px;height:19px}
+  #wintergrove .groupTools{top:25%}
+ }
+ @container(max-width:334px){
+  #wintergrove .brand{zoom:.85;left:12px}
+  #wintergrove .townNav{top:23%;grid-auto-rows:42px}
+  #wintergrove .groupTools{top:23%}
+ }
+}
+@media (orientation:landscape){
+ @container(max-width:720px){
+  #wintergrove .shelf{bottom:clamp(14px,3cqw,21px);gap:5px;zoom:.72}
+  #wintergrove .rack .slot:nth-child(n+7){display:none}
+ }
+ @container(max-width:500px){
+  #wintergrove .shelf{zoom:.61;gap:4px}
+ }
 }
