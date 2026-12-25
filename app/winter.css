@@ -612,3 +612,42 @@ button:disabled{cursor:default}
  #wintergrove .paper .row{grid-template-columns:minmax(0,1fr);gap:6px}
  #wintergrove .paper .row label{grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto;align-items:center}
 }
+
+/* Keep a clear strip of snow between the toys and the touch controls. */
+@media (orientation:portrait){
+ #wintergrove .shelf{bottom:clamp(16px,5.5cqw,32px);gap:7px}
+ @container(max-width:315px){
+  #wintergrove .rack .slot{width:43px}
+  #wintergrove .goods{gap:8px}
+  #wintergrove .shelf{bottom:13px}
+ }
+}
+@media (orientation:landscape){
+ @container(max-width:500px){
+  #wintergrove .rack .slot:nth-child(n+5){display:none}
+  #wintergrove .groupTools,#wintergrove .townNav{zoom:.68}
+ }
+}
+
+/* Keep the snowman's hat clear even on short phones. */
+@media (orientation:portrait){
+ @container(max-width:369px){
+  #wintergrove .townNav{top:25%;grid-auto-rows:44px;gap:8px}
+  #wintergrove .townNav canvas{width:19px;height:19px}
+  #wintergrove .groupTools{top:25%}
+ }
+ @container(max-width:334px){
+  #wintergrove .brand{zoom:.85;left:12px}
+  #wintergrove .townNav{top:23%;grid-auto-rows:42px}
+  #wintergrove .groupTools{top:23%}
+ }
+}
+@media (orientation:landscape){
+ @container(max-width:720px){
+  #wintergrove .shelf{bottom:clamp(14px,3cqw,21px);gap:5px;zoom:.72}
+  #wintergrove .rack .slot:nth-child(n+7){display:none}
+ }
+ @container(max-width:500px){
+  #wintergrove .shelf{zoom:.61;gap:4px}
+ }
+}

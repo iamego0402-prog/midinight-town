@@ -271,7 +271,7 @@ function prepareWalkers(sx){
   barriers.push([gx-16,gx+22,216],[lx-9,lx+9,211])
  }
  const bands=[[paint.r,paint.b],[paint.e,paint.h],[paint.u,paint.n],[paint.y,'#b44b2d'],['#ed789c','#9a3453'],['#b991ed','#52317e'],['#4dccc7','#315277']];
- const left=M>185?18:8,right=narrow&&!post.lamp?W-31:W-left;
+ const left=M>185?18:8,right=W-left;
  function add(x,y,c,face,delay,lo,hi){
    if(hi-lo<15)return;
    const p={x:clamp(x,lo,hi),y,id:walkers.length,lo,hi,colors:bands[c],face,wait:delay,path:[],phase:c*.6,rate:10+Math.random()*4,steps:0,walk:false};
@@ -370,10 +370,10 @@ function updateWalkers(ms,reduced){
 function drawTracks(){
  for(const q of tracks){ctx.globalAlpha=q.ttl*.19;r(q.x,q.y,2,1,'#7885bf')}
  ctx.globalAlpha=1;
- if(sled.ruts>0&&wideSquare()){
+ if(sled.ruts>0){
   ctx.globalAlpha=.68*clamp(sled.ruts/2.5,0,1);
-  for(const y of [248,251]){
-   const x=W-72;
+  for(const y of [sled.y-3,sled.y]){
+   const x=sled.x;
    r(x-14-sled.span,y,33+sled.span,1,'#8baee5');
    r(x-14-sled.span,y+1,33+sled.span,1,'#e8faff')
   }
@@ -394,6 +394,25 @@ function lantern(x,y){
  glow(x,y-5,15,'#ffb53999')
 }
 function snowyCorners(){
+ if(narrow){
+  // Leave the centre of the lower snowfield clear for tips and the basket.
+  for(const side of [-1,1]){
+   const edge=side<0?0:W,at=d=>edge-side*d;
+   for(const [d,h,y] of [[-29,76,265],[0,54,270],[10,41,286],[-8,66,312],[23,35,326]]){
+    const x=at(d);
+    pine(x,y,h);snowdrift(x,y+1,8);
+    for(let i=1;i<=3;i++)light(x+side*(i%2?i:-i),y-round(h*(.85-.18*i)),[paint.r,paint.g,'#60e2ce'][i-1])
+   }
+   snowdrift(at(21),259,7);snowdrift(at(47),252,9);
+   sprite('...h..e../.e.h.e.e./..hehhe../eherrheee/..hgyh...',paint,at(21)-4,253)
+  }
+  lantern(15,247);lantern(W-11,246);
+  for(let i=0;i<8;i++){
+   const x=59+i*5,y=234+round(5*sin(i*.6))+i%2*3;
+   r(x,y,3,2,'#9dafe284');r(x,y+2,3,1,'#f9fcff')
+  }
+  return
+ }
  for(const s of [-1,1]){
   const edge=s<0?0:W,side=-s;
   for(const [d,h,y] of [[-42,96,262],[-20,67,247],[1,76,287],[20,51,294],[-27,70,318],[45,44,328],[71,30,332]]){
@@ -416,13 +435,13 @@ function snowyCorners(){
    r(x,y,3,2,'#9dafe284');r(x,y+2,3,1,'#f9fcff')
   }
  }
- lantern(48,254);lantern(W-44,245);
- snowdrift(61,249,7);snowdrift(81,250,6);
- snowdrift(W-107,252,6);snowdrift(W-53,251,8)
+ lantern(post.x-23,254);lantern(sled.x+28,245);
+ snowdrift(post.x-10,249,7);snowdrift(post.x+10,250,6);
+ snowdrift(sled.x-35,252,6);snowdrift(sled.x+19,251,8)
 }
 let padX=0;
 const padY=46;
-function scenery(){
+function scenery(layout){
  padX=narrow?70:48;
  const span=W+padX*2;
  setup(bg,span,H+padY*2);ctx.translate(padX,padY);seed=991;flakes=[];sparks=[];lights=[];smokes=[];bulbs=[];
@@ -446,7 +465,7 @@ function scenery(){
  pine(X+s*36,188,rr(72,91));pine(X-s*39,182,rr(48,66));
  if(W>340){cottage(X+s*59,184,46,26,s===1?0:1);pine(X+s*76,189,67)}
  }
- let snow=ctx.createLinearGradient(0,175,0,H);snow.addColorStop(0,'#a4aae4');snow.addColorStop(.4,'#c5d6fa');snow.addColorStop(1,'#e3f6ff');r(-padX,184,span,96+padY,snow);
+ let snow=ctx.createLinearGradient(0,175,0,H);snow.addColorStop(0,'#a4aae4');snow.addColorStop(.4,'#c5d6fa');snow.addColorStop(1,'#e3f6ff');r(-padX,184,span,H-184+padY,snow);
  for(let x=-padX;x<W+padX;x+=24)oval(x,185+rr(-1,2),rr(15,31),4,'#a5afe7');
  for(let i=0;i<195;i++){let x=rr(-padX,W+padX),y=rr(188,H+padY);r(x,y,rr(2,13),1,pick(['#f6ffffa8','#a5b6ec70','#eef5ff90']))}
  for(let s of [-1,1]){
@@ -474,10 +493,10 @@ function scenery(){
  for(let i=0;i<115;i++)flakes.push({x:rnd()*W,y:rnd()*(H+8),p:rnd()*8,s:3+rnd()*10,d:i%9===0?2:1});
  setup(front,span,H+padY*2);ctx.translate(padX,padY);
  let u=Math.min(round(M*.65),85);
- const sx=M>117?M-u:15;
- placeProps(sx);prepareWalkers(sx);
+ const sx=M>117?M-u:19;
+ placeProps(sx,layout);prepareWalkers(sx);
  for(const s of [-1,1])oval(M+s*(narrow?21:33),210,20,2,'#8d98d0');
- if(!short&&W>370)snowyCorners();
+ snowyCorners();
 
 }
 function paintFir(){
@@ -632,6 +651,7 @@ shade.addEventListener('click',e=>{
  if(touchFromTree&&e.detail){touchFromTree=false;e.preventDefault();e.stopImmediatePropagation()}
 },true);
 function activateModal(panel){
+ sfx.ui(({commons:'board',plaza:'chat',footprints:'steps'})[panel.id]||'page');
  hideFortune();setHover(null);
  $('#closeList').click();
  tapIcon=null;
@@ -1053,9 +1073,10 @@ function boardRows(focusID){
   button.append(node('span','',count));
   button.onclick=async()=>{
    if(waiting.has(id)||!connected)return;
-   waiting.add(id);
-   try{await action('/vote',{id,value:!votes.has(id)})}
-   catch{roomStatus('点赞未成功，请重试')}
+   const adding=!votes.has(id);
+   sfx.unlock();waiting.add(id);
+   try{await action('/vote',{id,value:adding});if(!commons.hidden)sfx.ui(adding?'like':'fold')}
+   catch{if(!commons.hidden)sfx.ui('retry');roomStatus('点赞未成功，请重试')}
    finally{waiting.delete(id)}
   };
   li.append(node('span','place',place+1),note,button);frag.append(li)
@@ -1101,12 +1122,13 @@ chatInput.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.p
 postChat.onclick=async()=>{
  const text=chatInput.value.trim().slice(0,100);
  if(sending||!connected||!text||plaza.hidden)return;
- const sender=records[today];sending=true;roomStatus();
+ const sender=records[today];sfx.unlock();sending=true;roomStatus();
  try{
   await action('/say',{name:sender?.name||'',icon:sender?.i||sel,text});
+  if(!plaza.hidden)sfx.ui('sent');
   if(chatInput.value.trim()===text)chatInput.value='';
   sending=false;roomStatus()
- }catch(err){sending=false;roomStatus(err.message==='请稍后再发'?err.message:'未发出，请重试')}
+ }catch(err){if(!plaza.hidden)sfx.ui('retry');sending=false;roomStatus(err.message==='请稍后再发'?err.message:'未发出，请重试')}
  if(!plaza.hidden)chatInput.focus({preventScroll:true})
 };
 // Use the same visitor-owned records as the tree, never the public ornament list.
@@ -1208,11 +1230,14 @@ function status(msg){
  my.hidden=edit.hidden=removeBtn.hidden=!own;undoBtn.hidden=!!own||!lastRemoved
 }
 function pinError(message){
+ sfx.ui('retry');
  if(!shade.hidden&&!compose.hidden)$('#publishHint').textContent=message;
  else status(message)
 }
 async function writePin(op,day,item,before){
  if(saving)return false;
+ sfx.unlock();
+ const saved=()=>{sfx.ui(op==='remove'?'erase':'hang');return true};
  const active=records[day];
  if(active?.id!==before?.id||active?.rev!==before?.rev||!!active!==!!before){
   pinError('挂饰已更新，请重新打开');return false
@@ -1220,7 +1245,7 @@ async function writePin(op,day,item,before){
  // Posts saved by the earlier private-only preview stay on this device.
  if(before&&!before.id){
   privatePins[day]=op==='remove'?{day,deleted:true}:item;
-  syncOwn();selectDay(day);persist();return true
+  syncOwn();selectDay(day);persist();return saved()
  }
  if(!connected){pinError('连接恢复后请重试');return false}
  saving=true;send.disabled=true;unpin.disabled=true;
@@ -1229,7 +1254,7 @@ async function writePin(op,day,item,before){
    body:JSON.stringify({op,day,id:before?.id,rev:before?.rev,item})});
   const data=await response.json();
   if(!response.ok){pinError(data.error||'保存失败，请重试');return false}
-  syncPin(data.pin);selectDay(day);return true
+  syncPin(data.pin);selectDay(day);return saved()
  }catch{
   pinError('未能保存，请检查连接');return false
  }finally{
@@ -1419,6 +1444,7 @@ async function relocateTo(p,before=own){
  drawPin(own);status('已移到新位置');persist()
 }
 function selectForTap(icon,cancel=false,missed=false){
+ sfx.ui(cancel?'fold':'pick');
  tapIcon=cancel?null:icon;
  basket(false);choose(icon);
  if(cancel)status('已取消放置');
@@ -1495,7 +1521,7 @@ shelf.addEventListener('click',e=>{
  if(saving||!prepareBasket())return;
  if(e.detail){selectForTap(b.dataset.icon,tapIcon===b.dataset.icon);return}
  hideFortune();setHover(null);domDirty=dirty=true;
- tapIcon=b.dataset.icon;
+ sfx.ui('pick');tapIcon=b.dataset.icon;
  choose(b.dataset.icon);basket(false);tree.focus({preventScroll:true});
  ghost=landing(M,H*.46,sel);status('方向键选位置，回车写祝福')
 });
@@ -1522,7 +1548,13 @@ tree.onpointerdown=e=>{
   pressPoint={x:e.clientX,y:e.clientY,threshold:e.pointerType==='touch'?6:2.5*land.getBoundingClientRect().height/H}
  }else dragged=true;
  setHover(null);
- const q=here(e);fingers.set(e.pointerId,q);tryCapture(tree,e.pointerId);
+ const q=here(e);
+ // Remember a moving toy at touch-down. Only a single, stationary release
+ // may trigger it; cancelled gestures, pinch and drag never trigger toys.
+ if(!fingers.size&&pressPoint&&e.pointerType==='touch'&&!pressedNote&&!tapIcon){
+  pressPoint.prop=hitTestProp(...q,44)
+ }
+ fingers.set(e.pointerId,q);tryCapture(tree,e.pointerId);
 };
 function moveScene(e){
  if(!fingers.has(e.pointerId))return;
@@ -1541,7 +1573,7 @@ function release(e){
   if(tapIcon)tapBranch(e);
   else if(hit)readNote(hit);
   else{
-   const prop=hitTestProp(x,y,e.pointerType==='touch'?42:0);
+   const prop=pressPoint?.prop||hitTestProp(x,y,e.pointerType==='touch'?44:0);
    if(prop)triggerProp(prop);else status()
   }
  }
@@ -1637,10 +1669,10 @@ $('#compose .close').onclick=closeDialog;
 $('#compose .close').addEventListener('touchend',e=>{
  const t=e.changedTouches[0],b=e.currentTarget.getBoundingClientRect();
  if(e.touches.length||!t||t.clientX<b.left||t.clientX>b.right||t.clientY<b.top||t.clientY>b.bottom)return;
- e.preventDefault();closeDialog()
+ e.preventDefault();sfx.ui('fold');closeDialog()
 },{passive:false});
-shade.onpointerdown=e=>{if(e.target===shade&&compose.hidden){e.preventDefault();closeDialog()}};
-shade.onkeydown=e=>{if(e.key==='Escape')closeDialog();if(e.key==='Tab'){let a=Array.from(shade.querySelectorAll('button:not(:disabled),input,select,textarea')).filter(el=>el.offsetWidth>0);if(e.shiftKey&&a[0]===document.activeElement){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&a.at(-1)===document.activeElement){e.preventDefault();a[0].focus()}}};
+shade.onpointerdown=e=>{if(e.target===shade&&compose.hidden){e.preventDefault();sfx.ui('fold');closeDialog()}};
+shade.onkeydown=e=>{if(e.key==='Escape'){sfx.ui('fold');closeDialog()}if(e.key==='Tab'){let a=Array.from(shade.querySelectorAll('button:not(:disabled),input,select,textarea')).filter(el=>el.offsetWidth>0);if(e.shiftKey&&a[0]===document.activeElement){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&a.at(-1)===document.activeElement){e.preventDefault();a[0].focus()}}};
 ink.oninput=()=>send.disabled=saving||!ink.value.trim();
 send.onclick=async()=>{
  if(!draft||!ink.value.trim())return;
@@ -1664,7 +1696,17 @@ const gifts=[
  ['violet',1,12,10,'#7257af',['星光已替你盖好邮戳','愿你走的夜路都有光','一颗小星正向你奔来','请把心愿投进银河','零点会有星星来敲门','远方的回信正在闪光']]
 ].map(([id,side,w,h,color,notes])=>({id,side,w,h,color,notes,index:0,y:h===13?196:202,ground:h===13?209:212}));
 const giftHits=[gifts[1],gifts[3],gifts[0],gifts[2]];
-const particles=[],wideSquare=()=>!short&&W>370;
+const particles=[];
+/* Portrait needs a second row of snow between the tree and the fixed toolbar.
+   Keep the tree in its original coordinate system so saved pins still line up. */
+function squareLayout(w,h){
+ const portrait=w<h;
+ const height=portrait?(w<345?336:320):280;
+ const width=round(w*height/h/2)*2;
+ const compact=w<960;
+ return {width,height,postX:portrait?35:compact?54:71,
+  sledX:width-(portrait?41:compact?53:72),row:portrait?249:251}
+}
 const phase=(t,a,b)=>clamp((t-a)/(b-a),0,1);
 function smooth(t,a,b){const f=phase(t,a,b);return f*f*(3-2*f)}
 let propTime=0,propLast=null,hovered=null,mouse=null;
@@ -1679,21 +1721,11 @@ function resetProps(){
  particles.length=0;propLast=null;lastStroll=0;mouse=null;
  hideFortune();setHover(null);sfx.stop();dirty=true
 }
-function placeProps(sx){
+function placeProps(sx,layout){
  snow.x=sx;
  for(const g of gifts)g.x=M+g.side*(narrow?21:33)+(g.h===13?-9:3);
- sled.x=W-72;
- if(!wideSquare())resetSled();
- propKeys.querySelector('[data-prop="sled"]').hidden=!wideSquare();
- placePost()
-}
-function placePost(){
- const b=town.getBoundingClientRect(),tools=$('.groupTools').getBoundingClientRect();
- const bottom=Math.floor((shelf.getBoundingClientRect().top-b.top)*H/b.height)-5;
- post.compact=!wideSquare();
- post.lamp=post.compact&&(bottom<209||(tools.bottom-b.top)*H/b.height>Math.min(223,bottom)-30);
- post.x=wideSquare()?71:post.lamp?round(M+Math.min(M*.78,101)):W-(narrow?15:59);
- post.y=wideSquare()?249:post.lamp?162:Math.min(223,bottom);
+ sled.x=layout.sledX;sled.y=layout.row;
+ post.compact=narrow;post.x=layout.postX;post.y=layout.row-2;
  // Rebuild the entire path on rotation, including the exact final perch.
  const [x,y]=perch(),side=post.x<M?-1:1,span=Math.min(M-12,109);
  const near=M+side*span,far=M-side*span,high=Math.max(12,Y-13);
@@ -1706,7 +1738,7 @@ function placePost(){
   [1,x-side*10,y-20,x-side*3,y-2,x,y-4,x,y]
  ];
 }
-function perch(){return [post.x+(post.lamp?0:3),post.y-(post.lamp?0:post.compact?22:29)]}
+function perch(){return [post.x+3,post.y-(post.compact?22:29)]}
 function triple(p){
  const t=performance.now();
  p.taps=p.taps.filter(a=>t-a<=1200);p.taps.push(t);
@@ -1748,6 +1780,21 @@ function createSfx(){
  let ac,master,noise,epoch=0;
  const voices=new Set(),queue=[];
  const sounds={
+  // Short interface gestures: wood, paper, snow and glass.
+  board:[[0,390,205,.085,'triangle'],[.043,730,480,.058,'triangle']],
+  chat:[[0,470,825,.104],[.058,915,1060,.075]],
+  steps:[[0,830,310,.092,'noise'],[.094,970,390,.087,'noise']],
+  page:[[0,2300,510,.12,'noise'],[.023,542,422,.055,'triangle']],
+  fold:[[0,510,265,.085,'triangle']],
+  basket:[[0,285,540,.09,'triangle'],[.064,731,795,.095]],
+  pick:[[0,625,995,.074]],
+  zoomIn:[[0,340,590,.09,'triangle']],zoomOut:[[0,575,310,.09,'triangle']],
+  home:[[0,680,510,.08],[.055,405,390,.09]],
+  like:[[0,710,1160,.10],[.056,1390,1387,.13]],
+  sent:[[0,390,1140,.14,'triangle'],[.064,1400,910,.12,'noise']],
+  hang:[[0,1050,1045,.31],[.074,1585,1570,.28]],
+  erase:[[0,1600,330,.13,'noise'],[.026,350,174,.10]],
+  retry:[[0,262,226,.11,'triangle'],[.105,212,185,.095,'triangle']],
   cheer:[[0,410,820,.22,'triangle'],[.2,935,1090,.23]],
   sneeze:[[0,300,474,.33,'triangle']],puff:[[0,1450,620,.24,'noise']],
   throw:[[.34,480,960,.24]],land:[[0,850,370,.16,'noise'],[0,245,127,.14]],
@@ -1785,7 +1832,7 @@ function createSfx(){
   master.gain.linearRampToValueAtTime(0,t+.01);
   for(const v of voices)v.stop(t+.01)
  }
- function tone([delay,hz,end,duration,kind='sine']){
+ function tone([delay,hz,end,duration,kind='sine'],level=1){
   if(voices.size>=3)return;
   const t=ac.currentTime,g=ac.createGain(),hiss=kind==='noise';
   const voice=hiss?ac.createBufferSource():ac.createOscillator();
@@ -1797,28 +1844,55 @@ function createSfx(){
    voice.type=kind;pitch=voice.frequency;voice.connect(g)
   }
   pitch.setValueAtTime(hz,t);pitch.exponentialRampToValueAtTime(end,t+duration);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(hiss?.48:.27,t+.012);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((hiss?.48:.27)*level,t+.009);
   g.gain.exponentialRampToValueAtTime(.0001,t+duration);g.connect(master);
   voices.add(voice);voice.onended=()=>{voices.delete(voice);voice.disconnect();g.disconnect()};
   voice.start(t);voice.stop(t+duration)
  }
- function play(name,token=epoch){
+ function play(name,token=epoch,level=1){
   if(!ac||muted()||token!==epoch)return -1;
   for(const note of sounds[name]){
-   if(!note[0])tone(note);
-   else if(queue.length<12)queue.push({at:propTime+note[0],note})
+   if(!note[0])tone(note,level);
+   else if(queue.length<12)queue.push({at:propTime+note[0],note,level})
   }
   return epoch
  }
  function step(){
   if(!queue.length)return;
   if(muted()){stop();return}
-  for(let i=queue.length-1;i>=0;i--)if(queue[i].at<=propTime)tone(queue.splice(i,1)[0].note)
+  for(let i=queue.length-1;i>=0;i--)if(queue[i].at<=propTime){
+   const {note,level}=queue.splice(i,1)[0];tone(note,level)
+  }
  }
  audio.addEventListener('volumechange',()=>{if(muted())stop()});
- return {unlock,play,step,stop}
+ let lastUI=-Infinity;
+ function ui(name){
+  const t=performance.now();
+  if(muted()||t-lastUI<48)return;
+  lastUI=t;unlock();play(name,epoch,.68)
+ }
+ return {unlock,play,step,stop,ui}
 }
 const sfx=createSfx();
+// Only real controls make a sound. Internal clicks (e.g. hiding the music
+// panel before opening a postcard), room syncs and range drags stay quiet.
+const buttonSounds={
+ 'sn-plus':'zoomIn','sn-minus':'zoomOut','sn-reset':'home',mineGo:'home',
+ boardTab:'page',mapTab:'page',footSent:'page',footMail:'page',
+ more:'basket',trayHide:'fold',pgPrev:'page',pgNext:'page',
+ closeList:'fold',returnTree:'fold',inspectBranch:'zoomIn',
+ footFirst:'basket',recordNext:'pick',playSong:'pick'
+};
+root.addEventListener('click',e=>{
+ if(!e.isTrusted)return;
+ const b=e.target.closest('button');
+ if(!b||b.disabled)return;
+ let sound=buttonSounds[b.id];
+ if(b===recordToggle)sound=b.getAttribute('aria-expanded')==='true'?'fold':'board';
+ if(b.closest('.tabs'))sound='page';
+ if(b.classList.contains('close'))sound='fold';
+ if(sound)sfx.ui(sound)
+},true);
 
 function tapSnow(){
  if(!snow.glasses&&triple(snow)){
@@ -2117,15 +2191,10 @@ function drawFlyingBird(){
  robin(x,y,post.face,wing)
 }
 function postbox(t){
- const {x,y,compact,lamp,age}=post,[px,py]=perch(),shake=postShake();
+ const {x,y,compact,age}=post,[px,py]=perch(),shake=postShake();
  const bright=post.shake<.6||hovered===post;
- if(lamp&&narrow){
-  // The tree can cover the background lamp at portrait scale.
-  r(x-6,y+1,13,3,wood);r(x-5,y,11,2,ice2);r(x-3,y,7,1,ice);
-  r(x-4,y+4,9,12,wood);r(x-3,y+4,7,10,paint.y);r(x-2,y+5,5,8,paint.w);r(x,y+4,1,10,paint.d)
- }
- if(bright)warm(x,lamp?y-3:y-13,21,.65);
- if(!lamp){
+ if(bright)warm(x,y-13,21,.65);
+ {
   oval(x+3,y+1,compact?12:19,compact?2:3,'#95a7d7');
   const w=compact?8:10,roof=py+4,u=x+shake;
   r(x-w+2,y-6,2*w-3,7,wood);r(x-w+3,y-5,2*w-6,4,paint.b);
@@ -2148,7 +2217,7 @@ function postbox(t){
 function tapSled(){
  sled.flash=.5;
  if(prefers.matches)return;
- burst(sled.x+sled.offset-34,247-sled.lift,4,'star');
+ burst(sled.x+sled.offset-34,sled.y-4-sled.lift,4,'star');
  if(sled.float<2.6){sfx.play('bell');return}
  if(triple(sled)){
   sled.float=0;sled.dust=0;sled.sound=sfx.play('float');return
@@ -2170,8 +2239,8 @@ function stepSled(dt){
   if(t>.16&&t<.7&&f>=2.6){
    s.ruts=2.5;s.span=Math.max(s.span,-s.offset);
    if(Math.floor(t*19)!==Math.floor((t-dt)*19)){
-    burst(s.x+s.offset+19,249,2,'snow',14);
-    if(t<.45)burst(s.x+s.offset+16,245,1,'star',10)
+    burst(s.x+s.offset+19,s.y-2,2,'snow',14);
+    if(t<.45)burst(s.x+s.offset+16,s.y-6,1,'star',10)
    }
   }
  }else s.offset=0;
@@ -2179,11 +2248,11 @@ function stepSled(dt){
   s.lift=(9+sin(f*6))*smooth(f,0,.48)*(1-smooth(f,2.08,2.6));
   if((s.dust-=dt)<=0){
    s.dust=.075;
-   burst(s.x+s.offset-14+Math.random()*30,253-s.lift,1,'star',8)
+   burst(s.x+s.offset-14+Math.random()*30,s.y+2-s.lift,1,'star',8)
   }
  }else{
   s.lift=0;
-  if(f-dt<2.6){burst(s.x,251,14);sfx.play('land',s.sound)}
+  if(f-dt<2.6){burst(s.x,s.y,14);sfx.play('land',s.sound)}
  }
 }
 const cargo=[[-7,23,16,13,'#8b5fb6'],[4,19,11,10,'#eb6a37'],[-15,17,13,9,'#198479']];
@@ -2206,7 +2275,7 @@ function sledPose(t){
 }
 function sleigh(t){
  const {x,y,rope,tilt}=sledPose(t),bright=hovered===sled||sled.flash;
- ctx.globalAlpha=1-sled.lift*.06;oval(x,252,27-round(sled.lift*.8),3,'#96a6dc');ctx.globalAlpha=1;
+ ctx.globalAlpha=1-sled.lift*.06;oval(x,sled.y+1,27-round(sled.lift*.8),3,'#96a6dc');ctx.globalAlpha=1;
  if(bright)warm(x,y-9,26);
  if(sled.lift)for(let i=-12;i<=12;i+=8)warm(x+i,y+1,8,.34);
  for(const d of [-1,1]){
@@ -2241,10 +2310,9 @@ function hitTestProp(sx,sy,padCss=0){
   if(expand)targets.push({p,l,t,w,h})
  }
  const [px,py]=perch(),dx=postShake();
- if(!post.lamp)add(post,post.x+dx-(post.compact?10:12),py,post.compact?20:24,post.y-py+1);
- else add(post,px-7,py,15,17);
+ add(post,post.x+dx-(post.compact?10:12),py,post.compact?20:24,post.y-py+1);
  if(!flying())add(post,px+dx-7,py-8,14,8);
- if(wideSquare()){
+ {
   const a=sledPose(propTime);
   add(sled,a.x-23,a.y-11,44,13);
   for(let i=0;i<cargo.length;i++){
@@ -2265,6 +2333,9 @@ function hitTestProp(sx,sy,padCss=0){
  const p=snowPose();
  add(snow,p.x-9,p.y-17,19,19);add(snow,p.hx-8,p.hy-(p.detached?7:13),17,p.detached?14:20);
  add(snow,p.x-14,p.y-17,29,9,false);
+ // A quick repeat tap can land on the launch point during a jump.
+ if(padCss&&sled.taps.length&&performance.now()-sled.taps.at(-1)<1200)add(sled,sled.x-22,sled.y-21,44,23);
+ if(padCss&&snow.taps.length&&performance.now()-snow.taps.at(-1)<1200)add(snow,snow.x-10,snow.y-29,20,30);
  const solid=rects.find(q=>x>=q.l&&x<q.l+q.w&&y>=q.t&&y<q.t+q.h);
  if(solid||!padCss)return solid?.p||null;
  const b=land.getBoundingClientRect(),pxX=cam.z*b.width/W,pxY=cam.z*b.height/H;
@@ -2342,7 +2413,7 @@ function drawForeground(crowd,t,showTime=null){
   }else drawWalker(p,t)
  }
  postbox(t);
- if(wideSquare())sleigh(t);
+ sleigh(t);
  if(!night){drawFlyingBird();snowEffects(pose);drawParticles()}
 }
 function suspendProps(){
@@ -2367,15 +2438,16 @@ function layout(){
  if(ready)cancelGesture();
  propLast=null;lastStroll=0;particles.length=0;
  const old=ready&&(cam.z>1||cam.x!==M||cam.y!==H/2)?[...pos(cam.x,cam.y),cam.z]:null;
- short=w<=720||w<h;narrow=w<h;W=round(w*H/h/2)*2;M=W/2;Y=short?39:27;B=narrow?200:204;S=Math.min((M-7)/74,short?1.035:1.10);
- setup(land);setup(zoomCanvas);scenery();spruce();measureOrnaments();
+ const square=squareLayout(w,h);
+ short=w<=720||w<h;narrow=w<h;W=square.width;H=square.height;M=W/2;Y=short?39:27;B=narrow?200:204;S=Math.min((M-7)/74,short?1.035:1.10);
+ setup(land);setup(zoomCanvas);scenery(square);spruce();measureOrnaments();
  const [x,y]=old?gridToXY(old[0],old[1]):[M,H*.5];cam={x,y,z:old?old[2]:1};limitView();ready=true;frame(performance.now());
 }
 function winter(t){
- if(!short&&W>370){
+ if(!prefers.matches){
   const phase=t%17;
   if(phase>0&&phase<2.6){
-   const x=round(M-82-phase*25),y=round(50+phase*14);
+   const x=round(narrow?W-26-phase*16:M-82-phase*25),y=round((narrow?46:50)+phase*14);
    ctx.globalAlpha=Math.min(1,phase*3,(2.6-phase)*2);
    for(let i=2;i<=22;i++)pt(x+i,y-round(i*.56),i<8?'#ffe5ae':i<15?'#ffb3a3a8':'#ffb3a34a');
    glow(x,y,9,'#ffbe638c');star(x,y,'#fff5cf',2);ctx.globalAlpha=1
@@ -3186,6 +3258,5 @@ function tick(ms){
 }
 resetProps();layout();
 new ResizeObserver(layout).observe(town);
-new ResizeObserver(()=>{if(ready&&!wideSquare()){placePost();dirty=true}}).observe(shelf);
 requestAnimationFrame(tick);
 })();
