@@ -10,6 +10,7 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
   });
   const res=await fetch(url+'/api/room',{headers:{'X-Winter-Guest':'a'.repeat(64)}});
   const data=await res.json();
+  assert.equal(data.room.online,1,'demo characters must not count as online');
   assert.equal(data.pins.length,3);assert.equal(data.room.messages.length,3);
   assert.equal(data.room.counts['1'],2);
   assert.deepEqual(await (await fetch(url+'/music/playlist.json')).json(),[]);
@@ -17,6 +18,7 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
   const page=await (await fetch(url)).text();
   assert.match(page,/<title>零点小镇.*本地开发/);
   assert.doesNotMatch(page,/id="nowCover"/);
+  assert.match(page,/当前旅人[\s\S]*?id="travelerCount"/);
   assert.doesNotMatch(await (await fetch(url+'/player.js')).text(),/<img|track\.cover/);
   const board=page.match(/<section [^>]*id="commons"[^>]*>([\s\S]*?)<\/section>/)[1];
   assert.match(board,/id="mapTab"[^>]*>祝福地图/);

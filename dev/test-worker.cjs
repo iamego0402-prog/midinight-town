@@ -29,7 +29,7 @@ function seed(){
  ];
  samples.forEach(([name,i,cc,text,u,v],k)=>{
   const id=k+1,at=now-(3-k)*1000;
-  sqlite.prepare('INSERT INTO visitors VALUES(?,?,?,?)').run(id,'demo-'+id,at,at);
+  sqlite.prepare('INSERT INTO visitors VALUES(?,?,?,?)').run(id,'demo-'+id,at,0);
   sqlite.prepare('INSERT INTO ornaments(visitor,day,created,payload) VALUES(?,?,?,?)').run(id,day,at,JSON.stringify({i,name,cc,text,u,v,ox:0,oy:0,size:1,reference:1}));
   sqlite.prepare('INSERT INTO messages(visitor,name,icon,text,at) VALUES(?,?,?,?,?)').run(id,name||'独行的旅人',i,['小镇下雪啦！','树上的礼物是谁挂的？','新年快乐！'][k],at)
  });

@@ -16,6 +16,7 @@ class WinterRoom extends EventTarget{
   this.key=visitor();this.generation=0;
   this.schedule(0);
   document.addEventListener('visibilitychange',()=>this.schedule(0));
+  window.addEventListener('offline',()=>{this.generation++;this.onerror?.();this.schedule(6000)});
   window.addEventListener('online',()=>this.schedule(0));
   window.addEventListener('storage',e=>{if(!e.key||e.key===identityKey)location.reload()})
  }

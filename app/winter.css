@@ -40,6 +40,26 @@ button:disabled{cursor:default}
  clip-path:polygon(40% 0,60% 0,60% 30%,70% 30%,70% 40%,100% 40%,100% 60%,70% 60%,70% 70%,60% 70%,60% 100%,40% 100%,40% 70%,30% 70%,30% 60%,0 60%,0 40%,30% 40%,30% 30%,40% 30%);
 }
 #wintergrove #sn-countdown{width:min(100%,148px);height:auto}
+#wintergrove #travelers{
+ display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+ margin-top:2px;background:#29264cfa;padding:4px 3px 5px;color:#ffe4a8;
+ font-size:14px;line-height:18px;font-weight:700;text-shadow:0 2px #271631;
+ box-shadow:0 2px #b45f42,2px 0 #df8c51,-2px 0 #df8c51,inset 0 0 0 2px #59304a,0 4px #210f31,4px 0 #291732,-4px 0 #291732
+}
+#wintergrove #travelerIcon{width:19px;height:19px}
+#wintergrove #travelerCount{color:#a0f4c4;font-variant-numeric:tabular-nums}
+#wintergrove #travelers:not([data-state="online"]) #travelerCount{color:#f3c2a4;font-size:12px}
+#wintergrove #travelers:not([data-state="online"]) canvas{filter:grayscale(.8)}
+@container(max-width:840px){
+ #wintergrove #travelers{gap:5px;font-size:13px;line-height:16px;padding-block:3px 4px}
+ #wintergrove #travelerIcon{width:16px;height:16px}
+}
+@media (orientation:landscape) and (max-height:600px),(orientation:landscape) and (max-width:1066px){
+ #wintergrove .brand #openInbox{position:absolute;left:calc(100% + 10px);top:0;white-space:nowrap}
+}
+@media (orientation:portrait) and (max-width:334px){
+ #wintergrove .brand #openInbox{padding-block:3px}
+}
 #wintergrove .midnight{position:absolute;inset:0;z-index:7;overflow:hidden;touch-action:manipulation}
 #wintergrove #nightSky{width:100%;height:100%}
 #wintergrove #openInbox{

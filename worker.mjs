@@ -57,7 +57,8 @@ async function snapshot(db,q,user,now,year,seen){
   q('SELECT * FROM ornaments WHERE payload IS NOT NULL OR visitor=? ORDER BY id',user),
   q('SELECT post,count(*) AS n,max(visitor=?) AS liked FROM pin_votes WHERE post IN (SELECT id FROM ornaments WHERE payload IS NOT NULL) GROUP BY post',user),
   q('SELECT * FROM messages ORDER BY id DESC LIMIT 100'),
-  q('SELECT count(*) AS n FROM visitors WHERE seen>?',now-45000)
+  // Include this browser immediately on return, before the batched heartbeat update.
+  q('SELECT count(*) AS n FROM visitors WHERE seen>? OR id=?',now-45000,user)
  ];
  if(year>=2027)batch.push(assignment(q,user,year),q('SELECT year,opened FROM letters WHERE reader=? AND year<=? ORDER BY year DESC',user,year));
  if(now-seen>=20000)batch.push(q('UPDATE visitors SET seen=? WHERE id=?',now,user));
@@ -67,7 +68,7 @@ async function snapshot(db,q,user,now,year,seen){
  for(const v of rows[1].results){counts[v.post]=v.n;if(v.liked)likes.push(v.post)}
  const messages=rows[2].results.reverse().map(({visitor,...m})=>({...m,mine:visitor===user}));
  const mail=year>=2027?rows[5].results.map(r=>({year:r.year,opened:!!r.opened})):[];
- return send({now,pins,mail,room:{online:Math.max(1,rows[3].results[0].n),counts,likes,messages}})
+ return send({now,pins,mail,room:{online:rows[3].results[0].n,counts,likes,messages}})
 }
 const media = /*TRACK_FILES*/{};
 async function streamMedia(request,env,path){

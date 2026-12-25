@@ -886,6 +886,10 @@ const townNav=$('.townNav'),commons=$('#commons'),boardBody=$('#boardBody'),mapB
 const plaza=$('#plaza'),chatFeed=$('.chatLog'),chatInput=$('#chatMessage'),postChat=$('#postChat');
 function navArt(){
  const prev=ctx;
+ if($('#travelerIcon')){
+  setup($('#travelerIcon'),14,14);
+  sprite('......WWW...../.....WaaaW..../....hhhhhh..../...heeeeeeh.../..hejjejeeeh../..hhhhhhhhhh../.haaaaaaaaaah./..owwwwwwwwo../..owowwwowwo../..opwwwwwwpo../...osssssso.../..brrrrrrrrb../.hhebRRRRbeeh./.hhh..bbb.hhh.',paint);
+ }
  setup($('#boardSymbol'),16,16);
  r(3,4,2,12,paint.o);r(11,4,2,12,paint.o);r(0,2,16,11,paint.o);
  r(1,3,14,9,paint.d);r(2,4,12,7,paint.w);r(4,6,8,1,paint.d);r(4,8,5,1,paint.d);r(1,1,14,2,ice);r(6,3,3,2,paint.R);
@@ -947,10 +951,21 @@ function drawMailRoute(){
 }
 navArt();
 let votes=new Set(),comments=[],likeTotals={},online=0,connected=false,sending=false,treeReady=false;
+const travelers=$('#travelers'),travelerCount=$('#travelerCount');
+function presence(){
+ const ready=connected&&Number.isSafeInteger(online)&&online>0;
+ const label=ready?online+' 位':'重连中';
+ if(travelerCount&&travelerCount.textContent!==label){
+  travelers.dataset.state=ready?'online':'offline';
+  travelerCount.textContent=label
+ }
+ return ready?'当前旅人 '+label:'正在重新连接…'
+}
 const waiting=new Set();
 function roomStatus(note){
  $('#roomState').textContent=note||(connected?(mapBody.hidden?'本机实时点赞':'同数并列'):'正在重新连接…');
- $('#chatState').textContent=note||(connected?online+' 位访客在线':'正在重新连接…');
+ const status=presence();
+ if($('#chatState').textContent!==(note||status))$('#chatState').textContent=note||status;
  postChat.disabled=!chatInput.value.trim()||sending||!connected
 }
 async function action(path,payload){
@@ -959,7 +974,7 @@ async function action(path,payload){
  if(!response.ok)throw new Error(data.error||'操作失败');
 }
 function receive(data){
- connected=true;online=data.online||1;
+ connected=true;online=data.online;
  if(!footprints.hidden)footStatus();
  const dirtyBoard=JSON.stringify(likeTotals)!==JSON.stringify(data.counts)||JSON.stringify([...votes])!==JSON.stringify(data.likes);
  const newMessages=comments.length!==data.messages.length||comments.at(-1)?.id!==data.messages.at(-1)?.id;

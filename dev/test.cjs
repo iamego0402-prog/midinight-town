@@ -28,7 +28,17 @@ const go=async(who,route='room',body,status=200)=>{
  const reply=await r.json();assert.equal(r.status,status,route+' '+JSON.stringify(reply));return reply
 }
 const item={i:'🎁',name:'风',text:'新年快乐',cc:'CN-65',u:700,v:590,ox:0,oy:0,size:1,reference:1};
-for(const t of ['a','b','c'])await go(t);
+// Count independent browser identities, not polls or recently expired sessions.
+assert.equal((await go('a')).room.online,1);
+assert.equal((await go('a')).room.online,1);
+assert.equal((await go('b')).room.online,2);
+clock+=21000;
+assert.equal((await go('a')).room.online,2);
+clock+=24000;
+assert.equal((await go('a')).room.online,1);
+assert.equal((await go('b')).room.online,2);
+assert.equal((await go('c')).room.online,3);
+console.log('OK online count, duplicate, heartbeat, expiry and return');
 for(const cc of ['XX','CN','CN-99','北京'])await go('a','ornament',{day:d,item:{...item,cc},op:'place'},400);
 const a=await go('a','ornament',{day:d,item,op:'place'});assert(a.pin.mine);
 await go('a','ornament',{day:d,item,op:'place'},409);
