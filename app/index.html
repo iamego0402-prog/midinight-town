@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>零点邮局 · 冬日广场</title>
+<title>零点小镇 · 冬日广场</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/winter.css">
 <script src="/scene.js" defer></script>
@@ -11,7 +11,7 @@
 <body>
 <main>
 <div id="wintergrove" lang="zh-CN">
-<div class="town" aria-label="零点邮局 · 冬日广场">
+<div class="town" aria-label="零点小镇 · 冬日广场">
 <canvas id="sn-land" aria-label="飘雪的小镇广场，中央有一棵积雪的云杉"></canvas>
 <canvas id="scene-zoom" hidden aria-hidden="true"></canvas>
 <button id="sn-tree" aria-label="圣诞树。拖动画面平移，选择表情后可用方向键调整位置，回车挂上。"></button>
@@ -19,7 +19,7 @@
 <div class="mapWrap" hidden><canvas width="80" height="84" aria-label="当前视野在整棵树上的位置" id="insetTree"></canvas></div>
 <button class="mine" id="pin" hidden type="button" aria-label="我的挂饰，拖动换位置，点击修改，可用方向键移动"><canvas aria-hidden="true"></canvas></button>
 <div class="brand">
-  <canvas id="sn-logo" aria-hidden="true"></canvas><canvas id="sn-word" role="img" aria-label="零点邮局"></canvas>
+  <canvas id="sn-logo" aria-hidden="true"></canvas><canvas id="sn-word" role="img" aria-label="零点小镇"></canvas>
   <div class="clockBox">
     <div class="countdown" role="timer" aria-live="off">
       <div class="countdownTitle">跨年倒计时</div>
@@ -48,8 +48,8 @@
   </section>
 </div>
 <nav class="townNav" aria-label="小镇互动">
- <button type="button" id="openBoard" class="wood cursor-interaction" aria-label="小镇公告牌"><canvas id="boardSymbol" aria-hidden="true"></canvas>公告牌</button>
- <button type="button" id="openChat" class="wood cursor-interaction" aria-label="广场"><canvas id="chatSymbol" aria-hidden="true"></canvas>广场</button>
+ <button type="button" id="openBoard" class="wood cursor-interaction" aria-label="小镇公告牌" aria-haspopup="dialog" aria-controls="commons"><canvas id="boardSymbol" aria-hidden="true"></canvas>公告牌</button>
+ <button type="button" id="openChat" class="wood cursor-interaction" aria-label="广场" aria-haspopup="dialog" aria-controls="plaza"><canvas id="chatSymbol" aria-hidden="true"></canvas>广场</button>
  <button type="button" id="openTracks" class="wood cursor-interaction" aria-label="我的足迹" aria-haspopup="dialog" aria-controls="footprints" title="我的足迹"><canvas id="bootSymbol" aria-hidden="true"></canvas>足迹</button>
 </nav>
 
@@ -133,17 +133,39 @@
     </div>
     <footer id="footInfo" role="status"></footer>
   </section>
-  <section class="paper commons" id="commons" role="dialog" aria-modal="true" aria-label="小镇公告牌与广场" hidden>
+  <section class="paper commons" id="commons" role="dialog" aria-modal="true" aria-label="小镇公告牌与祝福地图" hidden>
    <div class="roomBar">
     <button type="button" id="boardTab" aria-pressed="true" aria-controls="boardBody" class="cursor-interaction">小镇公告牌</button>
-    <button type="button" id="chatTab" aria-pressed="false" aria-controls="chatBody" class="cursor-interaction">广场</button>
+    <button type="button" id="mapTab" aria-pressed="false" aria-controls="mapBody" class="cursor-interaction">祝福地图</button>
     <button type="button" id="roomClose" aria-label="离开，回到树下" class="close cursor-interaction">×</button>
    </div>
    <div class="roomSub"><span id="roomHint">精选祝福 · 按点赞数排名</span><span id="roomState">正在连接…</span></div>
    <div class="roomBody" id="boardBody">
     <ol class="roomScroll postRanks" aria-label="精选留言排行榜"></ol>
    </div>
-   <div class="roomBody" id="chatBody" hidden>
+   <div class="roomBody" id="mapBody" hidden>
+    <div class="mapHeader">
+     <canvas id="mapSky" width="230" height="46" aria-hidden="true"></canvas>
+     <div id="mapSummary" role="status"></div>
+    </div>
+    <div class="roomScroll" id="mapScroll" tabindex="0" aria-label="各地区祝福数">
+     <ol id="regionRanks" aria-label="地区祝福排行榜"></ol>
+     <div id="mapEmpty" hidden>
+      <strong>点亮第一个地区</strong>
+      <p>挂上祝福时选填地区，<br>就能让它出现在祝福地图上。</p>
+      <button type="button" class="wood red cursor-interaction" id="mapFirst">去挂祝福</button>
+     </div>
+    </div>
+    <div id="mapNote">只统计已选地区、仍挂在树上的祝福</div>
+   </div>
+  </section>
+  <section class="paper commons" id="plaza" role="dialog" aria-modal="true" aria-labelledby="plazaTitle" hidden>
+   <div class="roomBar">
+    <h2 id="plazaTitle"><canvas id="plazaIcon" width="16" height="16" aria-hidden="true"></canvas>小镇广场</h2>
+    <button type="button" id="chatClose" aria-label="离开广场，回到树下" class="close cursor-interaction">×</button>
+   </div>
+   <div class="roomSub"><span>公开聊天 · 勿发隐私</span><span id="chatState" role="status">正在连接…</span></div>
+   <div class="roomBody" id="chatBody">
     <div class="roomScroll chatLog" role="log" aria-live="polite" aria-label="广场消息"></div>
     <div class="chatInput" role="group" aria-label="发布评论">
      <input id="chatMessage" type="text" aria-label="聊天内容，最多100字" maxlength="100" placeholder="和大家聊两句…" enterkeyhint="send">
@@ -153,11 +175,11 @@
   </section>
 </div>
 </div>
-<div class="midnight" hidden role="dialog" aria-modal="true" aria-label="零点邮局 · 跨年烟花">
+<div class="midnight" hidden role="dialog" aria-modal="true" aria-label="零点小镇 · 跨年烟花">
  <canvas id="nightSky" aria-label="树上的祝福化作星火，飞向夜空绽放成烟花。"></canvas>
  <article id="nightLetter" aria-labelledby="mailTitle" tabindex="-1" hidden>
   <header class="letterHead">
-   <div><b id="mailTitle">给陌生的你</b><div class="postDate">零点邮局 · <time id="mailDate"></time></div></div>
+   <div><b id="mailTitle">给陌生的你</b><div class="postDate">零点小镇 · <time id="mailDate"></time></div></div>
    <div class="stampGroup" aria-hidden="true">
     <svg width="59" height="25" viewBox="0 0 59 25" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 5q7-6 15 0t15 0t15 0t15 0M1 12q7-6 15 0t15 0t15 0t15 0M1 19q7-6 15 0t15 0t15 0t15 0"/></svg>
     <span class="letterStamp emoji" id="mailIcon"></span>

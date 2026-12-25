@@ -57,7 +57,7 @@ class WinterRoom extends EventTarget{
    emit('tree',pins);
    if(mail.length)emit('inbox',{...mail[0],archive:mail.slice(1)});
    this.onmessage?.({data:JSON.stringify(room)});
-   if(!document.getElementById('commons').hidden)delay=1800
+   if(document.querySelector('#commons:not([hidden]),#plaza:not([hidden])'))delay=1800
   }catch{
    if(v===this.generation)this.onerror?.();
    delay=6000

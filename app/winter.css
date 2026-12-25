@@ -406,6 +406,44 @@ button:disabled{cursor:default}
 #wintergrove .roomBar button:not(.close){font-weight:bold;font-size:15px;flex:1;padding:10px 2px;background:#b85d38;color:#fff3c6;box-shadow:inset 0 3px #e78c46;line-height:1.5;white-space:nowrap}
 #wintergrove .roomBar button[aria-pressed=true]:not(.close){background:#ffdfa0;color:#682b31;box-shadow:inset 0 3px #fff5b9}
 #wintergrove .roomBar .close{color:#ffedbb;right:3px;top:6px}
+#wintergrove #plaza .roomBar{align-items:center;justify-content:center;padding:11px 45px}
+#wintergrove #plazaTitle{display:flex;align-items:center;gap:9px;color:#fff0bd;text-shadow:0 2px #4a2036}
+#wintergrove #plazaIcon{width:23px;height:23px}
+#wintergrove .mapHeader{position:relative;display:grid;place-items:center;flex:none;height:clamp(76px,22cqw,92px);background:linear-gradient(#242048,#544180 56%,#c88199)}
+#wintergrove #mapSky{position:absolute;inset:0;width:100%;height:100%}
+#wintergrove #mapSummary{position:relative;font-size:clamp(14px,4.5cqw,19px);font-weight:bold;color:#fff1c3;letter-spacing:.5px;text-shadow:0 2px #4c2040,0 0 6px #2a2149;text-align:center;max-width:64%;padding-bottom:9px;line-height:1.3}
+#wintergrove #regionRanks{margin:0;padding:0;list-style:none}
+#wintergrove .regionRow{display:grid;grid-template-columns:27px 1fr auto;align-items:center;gap:7px 13px;padding:12px 19px;border-bottom:2px dashed #e5c090;font-variant-numeric:tabular-nums}
+#wintergrove .regionRow:last-child{border:0}
+#wintergrove .regionRow .place{grid-row:1/3}
+#wintergrove .regionLabel{font-size:16px;font-weight:bold}
+#wintergrove .regionCount{font-size:15px;color:#93343b;white-space:nowrap}
+#wintergrove .regionMeter{grid-column:2/4;height:8px;background:#eed2a1;box-shadow:inset 0 2px #d8af79}
+#wintergrove .regionFill{height:100%;min-width:3px;background:#479d91;box-shadow:inset 0 2px #82c7a9,inset 0 -2px #28696b}
+#wintergrove .regionRow[data-rank="1"]{background:#ffe9ad}
+#wintergrove .regionRow[data-rank="1"] .place{background:#ffbf2c;box-shadow:0 2px #b26328,inset 0 2px #ffeb7a}
+#wintergrove .regionRow[data-rank="1"] .regionFill{background:#eb4b46;box-shadow:inset 0 2px #ff9566,inset 0 -2px #ad343a}
+#wintergrove .regionRow[data-rank="2"] .place{background:#d7e1fa;box-shadow:0 2px #8590bd,inset 0 2px #fff}
+#wintergrove .regionRow[data-rank="3"] .place{background:#f1a26f;box-shadow:0 2px #b5664d,inset 0 2px #ffd794}
+#wintergrove #mapNote{background:#ffe2aa;border-top:2px solid #e4b878;font-size:13px;color:#734032;text-align:center;padding:9px 5px}
+#wintergrove #mapEmpty{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:15px 10px 22px}
+#wintergrove #mapEmpty strong{font-size:19px;color:#852d36;letter-spacing:1px}
+#wintergrove #mapEmpty p{margin:7px 0 19px;line-height:1.7;color:#79483b;font-size:15px}
+#wintergrove #mapFirst{font-size:15px}
+#wintergrove #regionRanks:not([hidden])+#mapEmpty{min-height:0;padding-block:30px 24px;gap:16px}
+#wintergrove #regionRanks:not([hidden])+#mapEmpty strong{font-size:16px}
+#wintergrove #mapSummary{max-width:58%;text-wrap:balance}
+@container (max-width:415px){
+ #wintergrove #mapSummary{letter-spacing:0}
+ #wintergrove .regionRow{grid-template-columns:24px 1fr auto;gap:6px 9px;padding:11px 12px}
+ #wintergrove .regionLabel,#wintergrove .regionCount{font-size:14px}
+ #wintergrove #mapNote{font-size:12px}
+}
+@media (orientation:landscape) and (max-height:450px){
+ #wintergrove .mapHeader{height:55px}
+ #wintergrove #mapSummary{font-size:15px}
+ #wintergrove #mapNote{padding:5px}
+}
 #wintergrove .roomSub{display:flex;gap:4px;align-items:center;justify-content:space-between;padding:8px 15px;background:#ffdfa0;border-bottom:2px solid #e6b976;font-size:12px;color:#7b3a36}
 #wintergrove .roomBody{min-height:0;display:flex;flex-direction:column;background:#fff0cc}
 #wintergrove .roomScroll{scrollbar-color:#d69b5c #ffe6b1;scrollbar-width:thin;overflow:auto;min-height:0;overscroll-behavior:contain;flex:1;user-select:text}

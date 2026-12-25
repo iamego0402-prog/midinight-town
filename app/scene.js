@@ -69,7 +69,7 @@ function envelope(el){setup(el,33,21);r(2,4,29,16,paint.o);r(1,5,31,14,paint.o);
 sprite('.oo.oo./orrorr o/orrrrro/.orrRo./..oRo../...o...'.replace(' ',''),paint,13,9);star(1,4,paint.w);star(29,2,paint.g,1)}
 envelope($('#sn-logo'));
 setup($('#sn-word'),65,17);
-const glyph=['.111111111111../.......1......./111111111111111/1......1......1/1.111..1..111.1/.......1......./..111.111.111../....11...11..../..11...1...11../11......1....11/...1111111111../.........11..../.....1111....../........11...../..........1....','......1......../......1......../......11111111./......1......../......1......../..11111111111../..1.........1../..1.........1../..1.........1../..11111111111../.............../..1...1..1..1../..1...1..1...1./.1....1...1..1./1.....1...1...1','....1........../....1....111111/....1....1....1/11111111.1...1./1...1..1.1...1./1...1..1.1..1../1...1..1.1...1./11111111.1....1/1...1..1.1....1/1...1..1.1....1/1...1..1.1....1/1...1..1.1..11./11111111.1...../.........1...../.........1.....','.1111111111111./.1...........1./.1...........1./.1111111111111./.1............./.1............./.11111111111111/.1............1/.1..11111111..1/.1..1......1..1/.1..1......1..1/.1..1......1..1/1...11111111..1/1.............1/1..........111.'];
+const glyph=['.111111111111../.......1......./111111111111111/1......1......1/1.111..1..111.1/.......1......./..111.111.111../....11...11..../..11...1...11../11......1....11/...1111111111../.........11..../.....1111....../........11...../..........1....','......1......../......1......../......11111111./......1......../......1......../..11111111111../..1.........1../..1.........1../..1.........1../..11111111111../.............../..1...1..1..1../..1...1..1...1./.1....1...1..1./1.....1...1...1','.......1......./.......1......./.......1......./.......1......./...1...1...1.../...1...1...1.../..1....1....1../..1....1....1../.1.....1.....1./.1.....1.....1./1......1......1/.......1......./.......1......./.......1......./....1111.......','..1......1...../..1...111111111/.1111....1...../.1.....1111111./1......1.....1./.1111..1111111./..1....1.....1./..1....1111111./11111..1.....1./..1....1111111./..1....1.....1./..1.1.111111111/..11....1...1../..1....1.....1./......1.......1'];
 glyph.forEach((g,i)=>{sprite(g,{1:'#531e49'},16*i+1,2);sprite(g,{1:'#f2a251'},16*i,1);sprite(g,{1:'#ffedb0'},16*i,0)});
 
 setup($('#sn-basket'),43,40);
@@ -874,7 +874,8 @@ function drawWorld(){
 const prefers=matchMedia('(prefers-reduced-motion: reduce)'),edit=$('#sn-edit'),tip=$('#sn-tip');
 
 let currentTab=0;
-const townNav=$('.townNav'),commons=$('#commons'),boardBody=$('#boardBody'),chatBody=$('#chatBody'),ranking=$('.postRanks'),chatFeed=$('.chatLog'),chatInput=$('#chatMessage'),postChat=$('#postChat');
+const townNav=$('.townNav'),commons=$('#commons'),boardBody=$('#boardBody'),mapBody=$('#mapBody'),ranking=$('.postRanks');
+const plaza=$('#plaza'),chatFeed=$('.chatLog'),chatInput=$('#chatMessage'),postChat=$('#postChat');
 function navArt(){
  const prev=ctx;
  setup($('#boardSymbol'),16,16);
@@ -883,6 +884,7 @@ function navArt(){
  setup($('#chatSymbol'),16,16);r(1,2,13,11,paint.o);r(0,3,15,9,paint.o);
  r(3,11,3,4,paint.o);r(5,12,3,2,paint.o);r(1,4,13,7,paint.a);r(2,3,11,9,paint.W);r(4,11,2,2,paint.W);
  for(let i=0;i<3;i++)r(3+i*3.5,6,2,2,paint.h);
+ $('#plazaIcon').getContext('2d').drawImage($('#chatSymbol'),0,0);
  setup($('#bootSymbol'),16,16);
  sprite('..........oooo../.........orrpro./.........orrRRo./.........orRRo../.........oRRo.../..oooo....oo..../.oprro...ooo..../.orrrro..oRRo.../.oRRro....oo..../..oRRo........../...oo.........../..oooo........../..oRRo........../...oo...........',paint,0,1);
  // Winter treeline on the journal cover.
@@ -896,13 +898,51 @@ function navArt(){
   }
  }
  for(let x=0;x<232;x+=3)r(x,round(33+3*sin(x*.062)+sin(x*.21)),3,11,'#fff1d0');
+ drawMailRoute();
  ctx=prev
 }
+function drawMailRoute(){
+ setup($('#mapSky'),230,46);
+ for(let i=0;i<65;i++){
+  const x=i*71%230,y=(i*i*13+5*i)%40;
+  if(x<49||x>181||y<6)pt(x,y,i%2?'#eebbc1':'#fff8d5')
+ }
+ for(const [x,y] of [[8,10],[31,5],[61,8],[163,8],[200,5],[222,16]])star(x,y,paint.g,1);
+ for(let x=0;x<230;x++){
+  const y=round(35+4*sin(x*.077)+3*cos(x*.14));
+  r(x,y,1,46-y,'#706498');r(x,y,1,2,'#b5abd1')
+ }
+ for(const [x,h] of [[2,24],[9,15],[35,13],[43,20],[51,11],[178,11],[187,15],[217,16],[226,28]])pine(x,43,h);
+ for(let x=0;x<230;x++){
+  const y=round(41+2*sin(x*.1)+2*cos(x*.17));
+  r(x,y,1,46-y,ice2);r(x,y,1,2,'#f9f6ff')
+ }
+ // An airmail trail between the snowbound post office and the red letter box.
+ for(let x=23;x<205;x+=5){
+  const y=round(31-17*Math.exp(-(((x-39)/16)**2))+5*sin((x-50)*.028)-16*Math.exp(-(((x-191)/16)**2)));
+  r(x,y,3,1,paint.w)
+ }
+ r(16,24,14,16,wood);r(17,25,12,14,'#bf6245');r(18,32,4,7,wood);
+ r(24,31,4,5,paint.w);r(26,31,1,5,paint.d);r(24,33,4,1,paint.d);
+ for(let i=0;i<10;i++){
+  r(22-i,18+i,2*i+2,2,wood);r(22-i,17+i,2*i+2,1,ice2);
+  pt(22-i,17+i,ice,2);pt(23+i,17+i,ice,2)
+ }
+ glow(26,33,10,'#ffb34b99');
+ r(204,31,3,11,wood);r(199,24,13,13,wood);r(200,25,11,11,paint.R);
+ r(200,26,8,9,paint.r);r(198,24,15,2,ice2);r(200,23,10,2,ice);r(202,28,6,2,wood);
+ sprite('.gg.gg./ggggggg/.ggggg./..ggg../...g...',paint,202,31);
+ for(const [x,y] of [[39,12],[191,12]]){
+  glow(x,y,10,'#ffc64f70');
+  sprite('oooooooooooo/owwwwwwwwwwo/owdWWWWWWdwo/oWWdWWWWdWWo/oWWWdWWdWWWo/oWWWWrrWWWWo/owwwwwwwwwwo/oooooooooooo',paint,x-6,y-4)
+ }
+}
 navArt();
-let votes=new Set(),comments=[],likeTotals={},online=0,connected=false,sending=false;
+let votes=new Set(),comments=[],likeTotals={},online=0,connected=false,sending=false,treeReady=false;
 const waiting=new Set();
 function roomStatus(note){
- $('#roomState').textContent=note||(connected?(chatBody.hidden?'本机实时点赞':online+' 位访客在线'):'正在重新连接…');
+ $('#roomState').textContent=note||(connected?(mapBody.hidden?'本机实时点赞':'同数并列'):'正在重新连接…');
+ $('#chatState').textContent=note||(connected?online+' 位访客在线':'正在重新连接…');
  postChat.disabled=!chatInput.value.trim()||sending||!connected
 }
 async function action(path,payload){
@@ -916,10 +956,8 @@ function receive(data){
  const dirtyBoard=JSON.stringify(likeTotals)!==JSON.stringify(data.counts)||JSON.stringify([...votes])!==JSON.stringify(data.likes);
  const newMessages=comments.length!==data.messages.length||comments.at(-1)?.id!==data.messages.at(-1)?.id;
  likeTotals=data.counts;votes=new Set(data.likes);comments=data.messages;
- if(!commons.hidden){
-  if(!chatBody.hidden&&newMessages)drawChat(false);
-  if(!boardBody.hidden&&dirtyBoard)boardRows(document.activeElement?.classList.contains('vote')?Number(document.activeElement.dataset.id):undefined)
- }
+ if(!plaza.hidden&&newMessages)drawChat(false);
+ if(!commons.hidden&&!boardBody.hidden&&dirtyBoard)refreshBoard();
  roomStatus()
 }
 const events=new EventSource('/events');
@@ -930,8 +968,8 @@ events.addEventListener('tree',e=>{
    if(p.mine)sharedPins[p.day]=p;
    else if(!p.deleted)otherPins.set(p.id,p)
  }
- syncOwn();status();
- if(!commons.hidden&&!boardBody.hidden)boardRows(document.activeElement?.classList.contains('vote')?Number(document.activeElement.dataset.id):undefined)
+ treeReady=true;syncOwn();status();
+ if(!commons.hidden)refreshBoard()
 });
 events.addEventListener('pin',e=>syncPin(JSON.parse(e.data)));
 events.onmessage=e=>receive(JSON.parse(e.data));
@@ -940,9 +978,66 @@ function node(tag,cls,value){
  const el=document.createElement(tag);if(cls)el.className=cls;
  if(value!=null)el.textContent=value;return el
 }
+function publicPosts(){
+ return [...otherPins.values(),...Object.values(sharedPins)].filter(p=>p.id&&!p.deleted)
+}
+function rankRegions(posts){
+ const counts=new Map(Object.keys(regions).map(code=>[code,0]));
+ let total=0;
+ for(const post of posts){
+  let code=post.cc;
+  // A legacy CN entry gives no province. Do not infer location from identity or network.
+  if(!counts.has(code)){
+   if(code==='CN'||!flagCodes.includes(code))continue;
+   code=({HK:'CN-81',MO:'CN-82',TW:'CN-71'})[code]||'OTHER'
+  }
+  counts.set(code,counts.get(code)+1);total++
+ }
+ const rows=[];
+ for(const [code,count] of counts)if(count)rows.push({code,count});
+ rows.sort((a,b)=>b.count-a.count);
+ let rank=0;
+ rows.forEach((row,i)=>{
+  if(row.count!==rows[i-1]?.count)rank=i+1;
+  row.rank=rank
+ });
+ return {rows,total}
+}
+function drawRanks(){
+ const scroll=$('#mapScroll'),list=$('#regionRanks'),summary=$('#mapSummary');
+ const previous=scroll.scrollTop,posts=publicPosts(),{rows,total}=rankRegions(posts);
+ const missing=posts.length-total;
+ const label=!treeReady?'正在收集祝福…':total?rows.length+' 个地区 · '+total+' 份祝福':'等待第一份地区祝福';
+ if(summary.textContent!==label)summary.textContent=label;
+ $('#mapNote').textContent=missing?'另有 '+missing+' 份祝福未标注具体地区，不参与排名':'只统计已选地区、仍挂在树上的祝福';
+ const current=records[today],needsPlace=current&&!current.deleted&&(!current.cc||current.cc==='CN');
+ $('#mapEmpty').hidden=!treeReady||(total>0&&(rows.length>2||!!current&&!needsPlace));
+ $('#mapEmpty strong').textContent=total?'为你的地区添一份祝福':'点亮第一个地区';
+ $('#mapEmpty p').hidden=!!total;
+ $('#mapFirst').hidden=!!current?.deleted;
+ $('#mapFirst').textContent=needsPlace?'给今天的祝福选地区':'去挂祝福';
+ list.hidden=!total;
+ const frag=document.createDocumentFragment();
+ for(const {code,count,rank} of rows){
+  const item=node('li','regionRow'),title=node('div','regionLabel',regions[code]);
+  item.dataset.rank=rank;item.dataset.region=code;
+  const bar=node('div','regionMeter'),fill=node('div','regionFill');
+  bar.setAttribute('aria-hidden','true');
+  fill.style.width=(count/rows[0].count*100)+'%';bar.append(fill);
+  const place=node('span','place',rank);
+  place.setAttribute('aria-label','第 '+rank+' 名');
+  item.append(place,title,node('strong','regionCount',count+' 份'),bar);
+  frag.append(item)
+ }
+ list.replaceChildren(frag);scroll.scrollTop=previous
+}
+function refreshBoard(){
+ if(!mapBody.hidden)drawRanks();
+ else boardRows(document.activeElement?.classList.contains('vote')?Number(document.activeElement.dataset.id):undefined)
+}
 function boardRows(focusID){
  const scroll=ranking.scrollTop;
- const rows=[...otherPins.values(),...Object.values(sharedPins)].filter(p=>p.id&&!p.deleted)
+ const rows=publicPosts()
   .map(p=>({...p,count:likeTotals[p.id]||0})).sort((a,b)=>b.count-a.count||b.at-a.at||b.id-a.id).slice(0,100);
  const frag=document.createDocumentFragment();
  if(!rows.length)frag.append(node('li','firstMessage','公告牌还空着，来挂第一份祝福吧。'));
@@ -981,41 +1076,44 @@ function drawChat(first=true){
  for(const m of comments)frag.append(chatRow(m,m.mine));
  chatFeed.replaceChildren(frag);chatFeed.scrollTop=follow?chatFeed.scrollHeight:previous
 }
-function switchRoom(chat){
- boardBody.hidden=chat;chatBody.hidden=!chat;
- $('#boardTab').setAttribute('aria-pressed',String(!chat));$('#chatTab').setAttribute('aria-pressed',String(chat));
- $('#roomHint').textContent=chat?'广场聊天 · 北京时间':'树上祝福 · 按点赞数排名';
- roomStatus();
- if(chat)drawChat();else boardRows()
+function switchBoard(map){
+ boardBody.hidden=map;mapBody.hidden=!map;
+ $('#boardTab').setAttribute('aria-pressed',String(!map));$('#mapTab').setAttribute('aria-pressed',String(map));
+ $('#roomHint').textContent=map?'各地区累计祝福数':'树上祝福 · 按点赞数排名';
+ roomStatus();refreshBoard()
 }
-function openRoom(chat){
+function openRoom(panel){
  if(ptr||!shade.hidden)return;
  if(!tray.hidden)basket(false);
- activateModal(commons);
- switchRoom(chat);$('#roomClose').focus({preventScroll:true})
+ activateModal(panel);
+ if(panel===plaza){
+  roomStatus();drawChat();$('#chatClose').focus({preventScroll:true})
+ }else{
+  switchBoard(false);$('#roomClose').focus({preventScroll:true})
+ }
 }
-$('#openBoard').onclick=()=>openRoom(false);$('#openChat').onclick=()=>openRoom(true);
-$('#boardTab').onclick=()=>switchRoom(false);$('#chatTab').onclick=()=>switchRoom(true);
-$('#roomClose').onclick=()=>closeDialog();
+$('#openBoard').onclick=()=>openRoom(commons);$('#openChat').onclick=()=>openRoom(plaza);
+$('#boardTab').onclick=()=>switchBoard(false);$('#mapTab').onclick=()=>switchBoard(true);
+$('#roomClose').onclick=$('#chatClose').onclick=closeDialog;
 chatInput.oninput=()=>roomStatus();
 chatInput.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();postChat.click()}};
 postChat.onclick=async()=>{
  const text=chatInput.value.trim().slice(0,100);
- if(sending||!connected||!text||commons.hidden||chatBody.hidden)return;
+ if(sending||!connected||!text||plaza.hidden)return;
  const sender=records[today];sending=true;roomStatus();
  try{
   await action('/say',{name:sender?.name||'',icon:sender?.i||sel,text});
   if(chatInput.value.trim()===text)chatInput.value='';
   sending=false;roomStatus()
  }catch(err){sending=false;roomStatus(err.message==='请稍后再发'?err.message:'未发出，请重试')}
- if(!commons.hidden&&!chatBody.hidden)chatInput.focus({preventScroll:true})
+ if(!plaza.hidden)chatInput.focus({preventScroll:true})
 };
 // Use the same visitor-owned records as the tree, never the public ornament list.
 const footprints=$('#footprints'),footList=$('#footList'),footScroll=$('#footScroll');
 const sentTab=$('#footSent'),mailTab=$('#footMail'),footEmpty=$('#footEmpty');
 let mailView=false,footLetters=[];
 function footStatus(){
- const label=connected?'仅显示当前浏览器的记录 · 北京时间':'正在连接邮局，记录可能还没到齐';
+ const label=connected?'仅显示当前浏览器的记录 · 北京时间':'正在连接小镇，记录可能还没到齐';
  if($('#footInfo').textContent!==label)$('#footInfo').textContent=label
 }
 function showFootprints(mail=false){
@@ -1085,7 +1183,15 @@ $('#openTracks').onclick=()=>{
 };
 sentTab.onclick=()=>showFootprints();mailTab.onclick=()=>showFootprints(true);
 $('#footClose').onclick=closeDialog;
-$('#footFirst').onclick=()=>{closeDialog();basket(true);$('#trayHide').focus({preventScroll:true})};
+function startGreeting(){closeDialog();basket(true);$('#trayHide').focus({preventScroll:true})}
+$('#footFirst').onclick=startGreeting;
+$('#mapFirst').onclick=()=>{
+ ensureDay();
+ const current=records[today];
+ if(!current)return startGreeting();
+ closeDialog();
+ if(!current.deleted){letter(current);country.focus({preventScroll:true})}
+};
 const sceneKey='midnight-post-tree-v1';
 function persist(){
  try{localStorage.setItem(sceneKey,JSON.stringify({v:3,sel,records:privatePins}))}catch{}
@@ -1663,7 +1769,7 @@ function createMidnight(){
   $('#mailText').textContent=note.text;
   $('#mailName').textContent=note.name||'独行的旅人';
   $('#mailKind').textContent=kind;
-  $('#mailTitle').textContent=kind==='邮局寄语'?'给远方的你':'给陌生的你';
+  $('#mailTitle').textContent=kind==='小镇寄语'?'给远方的你':'给陌生的你';
   $('#mailIcon').textContent=note.i;
   $('#mailPlace').hidden=!info;
   $('#mailFlag').textContent=info?.icon||'';$('#mailRegion').textContent=info?.name||'';
@@ -1683,7 +1789,7 @@ function createMidnight(){
     if(entry)entry.opened=true;
     if(show!==current||current.exit!==null)return;
     if(mail.note)displayLetter(mail.note,'新年特递');
-    else displayLetter({name:'零点邮局',i:'💌',text:houseNotes[mail.house%houseNotes.length]},'邮局寄语')
+    else displayLetter({name:'零点小镇',i:'💌',text:houseNotes[mail.house%houseNotes.length]},'小镇寄语')
    current.opening=performance.now();
    current.last=-Infinity;
    openButton.hidden=true;leave.focus({preventScroll:true})

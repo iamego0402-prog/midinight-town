@@ -14,7 +14,16 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
   assert.equal(data.room.counts['1'],2);
   assert.deepEqual(await (await fetch(url+'/music/playlist.json')).json(),[]);
   assert.equal((await fetch(url+'/.env')).status,404);
-  assert.match(await (await fetch(url)).text(),/本地开发/);
+  const page=await (await fetch(url)).text();
+  assert.match(page,/<title>零点小镇.*本地开发/);
+  const board=page.match(/<section [^>]*id="commons"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.match(board,/id="mapTab"[^>]*>祝福地图/);
+  assert.doesNotMatch(board,/id="chat(Tab|Body|Message)"/);
+  assert.match(page,/<section [^>]*id="plaza"[\s\S]*?id="chatMessage"/);
+  const regions=require('../app/regions.json');
+  assert.equal(new Set(Object.values(regions)).size,35);
+  assert.equal(regions.OTHER,'其他');
+  assert(!Object.values(regions).some(n=>/省|市|自治区|特别行政区/.test(n)));
   console.log('Local HTTP and demo data OK')
  }finally{if(child.exitCode===null){const exit=once(child,'exit');child.kill();await exit}}
 })().catch(e=>{console.error(e);process.exitCode=1})

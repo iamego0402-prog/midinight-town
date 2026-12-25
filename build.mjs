@@ -2,14 +2,13 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const read=f=>fs.readFileSync(f,'utf8');
 const regions=JSON.parse(read('app/regions.json'));
-assert(Object.keys(regions).length===35&&regions.OTHER==='其他国家或地区');
+assert(Object.keys(regions).length===35&&regions.OTHER==='其他');
 const client=read('app/scene.js').replace('/*REGIONS*/{}',()=>JSON.stringify(regions)).replaceAll('await fetch(','await events.request(')
  .replace("new EventSource('/events')","new WinterRoom()")
  .replace('本机实时点赞','公开测试 · 点赞排行')
- .replace('本机其他访客能看到祝福、署名和地区。','所有访客都能看到祝福、署名和地区，请勿填写隐私信息。')
- .replace('广场聊天 · 北京时间','公开聊天 · 勿发隐私');
+ .replace('本机其他访客能看到祝福、署名和地区。','所有访客都能看到祝福、署名和地区，请勿填写隐私信息。');
 assert(client.includes('new WinterRoom()')&&!client.includes('new EventSource('));
-const html=read('app/index.html').replace('零点邮局 · 冬日广场</title>','零点邮局 · 冬日广场（公开测试）</title>')
+const html=read('app/index.html').replace('零点小镇 · 冬日广场</title>','零点小镇 · 冬日广场（公开测试）</title>')
  .replace('挂上后，其他人可以查看祝福和选填信息。','所有访客都能看到祝福和选填信息，请勿填写隐私信息。');
 const playlist=JSON.parse(read('app/playlist.json')),catalog=JSON.parse(read('app/media.json'));
 const approved=Object.fromEntries(playlist.flatMap(track=>[track.audio,track.cover]).map(url=>{

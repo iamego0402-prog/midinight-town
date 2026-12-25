@@ -103,7 +103,7 @@ async function serve(request,env){
  const reading=path==='/api/room'&&method==='GET';
  if(!reading&&(method!=='POST'||!['/api/ornament','/api/vote','/api/say','/api/letter'].includes(path)))return fail('找不到页面',404);
  const origin=request.headers.get('origin');
- if((origin&&origin!==url.origin)||request.headers.get('sec-fetch-site')==='cross-site')return fail('请从邮局页面访问',403);
+ if((origin&&origin!==url.origin)||request.headers.get('sec-fetch-site')==='cross-site')return fail('请从小镇页面访问',403);
  // An anonymous browser credential is never exposed in a room snapshot.
  const token=request.headers.get('X-Winter-Guest')||'';
  if(!/^[a-f0-9]{64}$/.test(token))return fail('请刷新页面',401);
@@ -146,5 +146,5 @@ async function serve(request,env){
  return result.meta.changes?send({ok:true}):fail('请稍后再发',429)
 }
 export default {async fetch(request,env){
- try{return await serve(request,env)}catch(error){console.error('Room failed',error.name,error.message?.split(' at ')[0]?.slice(0,130));return fail('邮局正在重连，请稍后重试',503)}
+ try{return await serve(request,env)}catch(error){console.error('Room failed',error.name,error.message?.split(' at ')[0]?.slice(0,130));return fail('小镇正在重连，请稍后重试',503)}
 }};
