@@ -30,15 +30,14 @@
 </div>
 <div class="phonograph" role="group" aria-label="黑胶唱机">
   <canvas id="vinylArt" width="80" height="46" aria-hidden="true"></canvas>
-  <div class="recordLabel" aria-hidden="true"><img id="recordArt" alt=""></div>
+  <div class="recordLabel" aria-hidden="true"><canvas id="recordArt" width="21" height="21"></canvas></div>
   <audio id="townAudio" preload="metadata"></audio>
   <button id="recordToggle" type="button" class="cursor-interaction" aria-label="打开播放列表" aria-expanded="false" aria-controls="playlist" title="播放列表"></button>
   <button id="recordMute" type="button" class="cursor-interaction" aria-label="静音" aria-pressed="false" title="静音"></button>
   <button id="recordNext" type="button" class="cursor-interaction" aria-label="下一首" title="下一首"></button>
   <section id="playlist" aria-label="播放列表" hidden>
-   <header><i aria-hidden="true"></i><strong>播放列表</strong><small id="trackCount"></small><button id="closeList" type="button" aria-label="关闭播放列表">×</button></header>
+   <header><i aria-hidden="true"></i><strong>播放列表</strong><small id="trackCount"></small><small id="playerState" role="status"></small><button id="closeList" type="button" aria-label="关闭播放列表">×</button></header>
    <div class="nowPlaying">
-    <img id="nowCover" alt="">
     <div aria-live="polite"><strong id="nowTitle">正在载入…</strong><small id="nowArtist"></small></div>
     <button id="playSong" aria-label="播放" title="播放" type="button"><i aria-hidden="true"></i></button>
    </div>

@@ -77,7 +77,14 @@ async function streamMedia(request,env,path){
  if(range){
   const m=/^bytes=(\d*)-(\d*)$/.exec(range);
   if(m&&m[1]){
-   start=Number(m[1]);if(m[2])end=Math.min(Number(m[2]),size-1)
+   start=Number(m[1]);
+   if(m[2])end=Math.min(Number(m[2]),size-1);
+   else if(path.endsWith('.m4a')){
+    // The first block includes the M4A index and several seconds of audio.
+    // Let browsers request subsequent ranges as the buffer fills.
+    const block=start===0?192*1024:512*1024;
+    end=Math.min(end,start+block-1)
+   }
   }else if(m&&m[2])start=Math.max(0,size-Number(m[2]));
   else start=size;
   if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}})

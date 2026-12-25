@@ -2,6 +2,25 @@ const {DB,sqlite,site}=require('./test-worker.cjs'),assert=require('node:assert/
 (async()=>{
 const app=(await import(pathToFileURL(site+'/dist/server/index.js'))).default;
 const url='https://example.com/api/';
+// Check the actual Worker route without requiring local or hosted audio.
+const catalog=require('../app/media.json');
+for(const {audio} of require('../app/playlist.json')){
+ const {bytes:size,sha256}=catalog[audio];
+ const BUCKET={get(key,{range}){
+  assert.equal(key,'vinyl/'+sha256);
+  assert(range.offset>=0&&range.offset+range.length<=size);
+  return {size,body:new Uint8Array(range.length)}
+ }};
+ const read=range=>app.fetch(new Request(new URL(audio+'?stream=2',url),{headers:{range}}),{BUCKET});
+ for(const [start,end] of [[0,196607],[196608,720895],[size-3,size-1]]){
+  const r=await read('bytes='+start+'-');
+  assert.equal(r.status,206);assert.equal(r.headers.get('content-range'),'bytes '+start+'-'+end+'/'+size);
+  assert.equal((await r.arrayBuffer()).byteLength,end-start+1)
+ }
+ assert.equal((await read('bytes=0-1')).headers.get('content-length'),'2');
+ assert.equal((await read('bytes='+size+'-')).status,416)
+}
+console.log('OK initial audio buffer, continuous ranges, seeks and EOF');
 let d='2026-12-29',clock=Date.parse(d+'T15:58:00Z');Date.now=()=>clock;
 const go=async(who,route='room',body,status=200)=>{
  const headers={'content-type':'application/json','X-Winter-Guest':who.repeat(64),origin:'https://example.com'};

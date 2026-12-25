@@ -83,6 +83,14 @@ let flakes=[],sparks=[],lights=[],smokes=[],motes=[],skin=0,bulbs=[],walkers=[],
 const turntable=$('.phonograph'),deck=$('#vinylArt'),recordToggle=$('#recordToggle'),recordNext=$('#recordNext'),recordMute=$('#recordMute'),discImage=$('#recordArt'),audio=$('#townAudio');
 const vinyl={playing:false,rotation:0,arm:0,rate:0,hover:'',last:0,dirty:true};
 const baseplate=document.createElement('canvas');
+// A rotating pixel label that doesn't load a new image on every track change.
+setup(discImage,21,21);
+r(0,0,21,21,'#195677');
+for(const [x,y] of [[2,8],[16,5],[5,3],[18,13],[7,18]])star(x,y,paint.W,1);
+oval(10,15,7,6,'#bfd8ff');oval(10,14,6,5,paint.W);oval(10,9,5,5,paint.W);
+sprite('...RRRRR.../..RrrrrrR../..RrrprrR../..RrrrrrR../.RRRRRRRRR./bbbbbbbbbbb',paint,5,1);
+pt(8,8,paint.o);pt(12,8,paint.o);r(10,10,3,1,'#fc872e');
+r(5,12,11,2,paint.R);r(13,13,2,4,paint.r);pt(10,15,paint.o);pt(10,18,paint.o);
 function chassis(){
  const prev=ctx;setup(baseplate,80,46);
  const edge='#351834',grain='#ce6735';

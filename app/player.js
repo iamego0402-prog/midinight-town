@@ -3,12 +3,12 @@
  const el=id=>document.getElementById(id);
  const audio=el('townAudio'),deck=el('recordToggle'),mute=el('recordMute'),next=el('recordNext');
  const player=deck.parentElement,panel=el('playlist'),list=el('trackList'),play=el('playSong');
- const seek=el('seekSong'),warning=el('playerError'),art=el('recordArt');
+ const seek=el('seekSong'),warning=el('playerError'),state=el('playerState');
  const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
  const label=(button,text)=>{button.setAttribute('aria-label',text);button.title=text};
  const subtitle=t=>t.artist||t.album;
  const rows=[];
- let tracks=[],index=-1,started=false,request=0;
+ let tracks=[],index=-1,started=false,request=0,wanted=false,watchdog=0,retries=0;
  audio.volume=.42;
  function report(text=''){
   warning.hidden=!text;warning.textContent=text
@@ -23,6 +23,8 @@
  }
  function controls(){
   const running=!audio.paused&&!audio.ended&&!audio.error;
+  const status=running?(audio.readyState<3?(retries?'重新连接…':'缓冲中…'):'播放中'):started?'已暂停':'';
+  if(state.textContent!==status)state.textContent=status;
   player.classList.toggle('running',running);
   label(play,running?'暂停':'播放');
   mute.setAttribute('aria-pressed',String(audio.muted));
@@ -32,8 +34,7 @@
  function reveal(){
   const row=rows[index];
   if(!row||panel.hidden)return;
-  const before=Math.floor((list.clientHeight/row.offsetHeight-1)/2);
-  list.scrollTop=row.offsetTop-Math.max(0,before)*row.offsetHeight
+  list.scrollTop=row.offsetTop-Math.max(0,(list.clientHeight-row.offsetHeight)/2)
  }
  function toggleList(visible,focus=false){
   if(panel.hidden===!visible)return;
@@ -42,8 +43,18 @@
   if(visible){reveal();position()}
   else if(focus)deck.focus({preventScroll:true})
  }
+ function stop(){
+  wanted=false;request++;clearTimeout(watchdog);audio.pause();controls()
+ }
+ function loadTrack(offset=0){
+  const src=new URL(tracks[index].audio,location.href);
+  src.searchParams.set('stream','2');
+  if(retries)src.searchParams.set('retry',String(request));
+  audio.src=src.href;audio.load();
+  if(offset>0)audio.currentTime=offset
+ }
  function choose(n){
-  request++;
+  stop();retries=0;
   if(index>=0)rows[index].removeAttribute('aria-current');
   index=(n+tracks.length)%tracks.length;
   const track=tracks[index];
@@ -51,27 +62,48 @@
   el('nowTitle').textContent=track.title;
   el('nowArtist').textContent=subtitle(track);
   el('nowArtist').title=track.album;
-  art.src=el('nowCover').src=track.cover;
-  audio.src=track.audio;
+  loadTrack();
   report();controls();position();reveal()
  }
  function waitForGesture(waiting){
   player.classList.toggle('needsTap',waiting)
  }
- async function start(automatic=false){
+ function watch(){
+  clearTimeout(watchdog);
+  if(!wanted)return;
+  const id=request;
+  watchdog=setTimeout(()=>recover(id),10000)
+ }
+ function recover(id){
+  if(!wanted||id!==request)return;
+  const offset=audio.currentTime;
+  stop();
+  if(retries===0){
+   retries++;loadTrack(offset);start(true,true);return
+  }
+  started=false;report('连接中断，点播放重试或选择其他歌曲。');
+  toggleList(true);controls()
+ }
+ async function start(automatic=false,retrying=false){
   if(index<0)return;
+  if(!retrying){
+   const reload=audio.error||retries>0&&!started;
+   retries=0;
+   if(reload)loadTrack(audio.currentTime)
+  }
   const id=++request;
-  waitForGesture(false);started=true;report();
-  if(audio.error)audio.load();
+  waitForGesture(false);started=true;wanted=true;report();watch();
   try{
    await audio.play()
   }catch(e){
-   if(id!==request||e.name==='AbortError')return;
+   if(id!==request||!wanted)return;
+   if(e.name!=='NotAllowedError'){recover(id);return}
+   wanted=false;clearTimeout(watchdog);
    if(automatic&&e.name==='NotAllowedError'){
     started=false;waitForGesture(true);controls();return
    }
-   report(e.name==='NotAllowedError'?'请点播放键开始播放':'这首歌暂时无法播放，请重试或切歌。');
-   if(!automatic)toggleList(true);
+   report('请点播放键开始播放');
+   toggleList(true);
    controls()
   }
  }
@@ -79,14 +111,13 @@
  function build(track,i){
   const item=document.createElement('li'),button=document.createElement('button');
   button.type='button';button.className='track';
-  button.innerHTML='<span class="trackIndex"></span><img alt=""><span class="trackInfo"><strong></strong><small></small></span><span class="trackTime"></span>';
+  button.innerHTML='<span class="trackIndex"></span><span class="trackInfo"><strong></strong><small></small></span><span class="trackTime"></span>';
   button.querySelector('.trackIndex').textContent=String(i+1).padStart(2,'0');
-  const image=button.querySelector('img');image.loading='lazy';image.src=track.cover;
   button.querySelector('strong').textContent=track.title;
   button.querySelector('small').textContent=subtitle(track);
   button.querySelector('.trackTime').textContent=clock(track.duration);
   button.title=track.title+' · '+subtitle(track);
-  button.onclick=()=>{if(index!==i)choose(i);else audio.currentTime=0;start()};
+  button.onclick=()=>{if(index!==i||audio.error||audio.readyState===0)choose(i);else audio.currentTime=0;start()};
   rows.push(button);item.append(button);list.append(item)
  }
  deck.onclick=()=>{
@@ -98,10 +129,13 @@
  mute.onclick=()=>{audio.muted=!audio.muted;controls();if(!started)start()};
  play.onclick=()=>{
   if(audio.paused||audio.error)start();
-  else{request++;audio.pause()}
+  else stop()
  };
  seek.oninput=()=>{if(audio.readyState>=1){audio.currentTime=Number(seek.value);position()}};
- audio.addEventListener('ended',advance);
+ audio.addEventListener('ended',()=>{if(wanted&&audio.ended)advance()});
+ audio.addEventListener('playing',()=>{clearTimeout(watchdog);retries=0});
+ audio.addEventListener('waiting',()=>{controls();watch()});
+ audio.addEventListener('error',()=>{if(audio.error)recover(request)});
  for(const event of ['playing','play','pause','volumechange','error'])audio.addEventListener(event,controls);
  for(const event of ['timeupdate','durationchange','loadedmetadata'])audio.addEventListener(event,position);
  document.addEventListener('pointerdown',e=>{if(!player.contains(e.target))toggleList(false)},true);
@@ -122,7 +156,7 @@
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('midnight-post-audio'):null;
  if(channel){
   audio.addEventListener('playing',()=>channel.postMessage('playing'));
-  channel.onmessage=()=>{waitForGesture(false);request++;if(!audio.paused)audio.pause()}
+  channel.onmessage=()=>{waitForGesture(false);stop()}
  }
  play.disabled=next.disabled=seek.disabled=true;
  fetch('/music/playlist.json').then(r=>{

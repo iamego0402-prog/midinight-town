@@ -364,8 +364,8 @@ button:disabled{cursor:default}
 #wintergrove #playlist header i{width:3px;height:14px;background:#ffdc77;box-shadow:-5px 3px #ffdc77,5px -2px #ffdc77;margin-right:6px}
 #wintergrove #playlist header small{font-size:12px;color:#ffcf94}
 #wintergrove #closeList{margin-left:auto;width:36px;height:36px;font-size:24px}
-#wintergrove .nowPlaying{display:grid;align-items:center;grid-template-columns:60px 1fr 40px;gap:11px;padding:13px 11px 8px}
-#wintergrove #nowCover{width:60px;height:60px;object-fit:cover;box-shadow:0 0 0 2px #743446,0 4px #d38453}
+#wintergrove .nowPlaying{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 40px;gap:12px;padding:13px 11px 7px}
+#wintergrove #playlist #playerState{margin-left:auto;color:#fff2bb}
 #wintergrove #nowTitle{font-size:15px;line-height:1.28;overflow-wrap:anywhere;display:block}
 #wintergrove #playlist .nowPlaying small{display:block;margin-top:4px;font-size:12px;color:#8d4935;overflow-wrap:anywhere}
 #wintergrove #playSong{width:36px;height:36px;background:#ce3f3f;box-shadow:0 0 0 2px #702937,inset 0 3px #ff8461,inset 0 -3px #9c2933,0 4px #853427}
@@ -377,10 +377,9 @@ button:disabled{cursor:default}
 #wintergrove #playerError{margin:3px 10px 9px;color:#9d2237}
 #wintergrove #trackList{position:relative;overflow:auto;max-height:257px;padding:0;margin:0;list-style:none;overscroll-behavior:contain;background:#fff6db;scrollbar-color:#c47747 #ffdfa0;scrollbar-width:thin;border-top:2px solid #c97543}
 @container (min-width:485px) and (max-width:940px){#wintergrove #trackList{max-height:206px}}
-#wintergrove #trackList .track{width:100%;display:grid;grid-template-columns:21px 34px minmax(0,1fr) 31px;gap:8px;align-items:center;text-align:left;padding:8px;border-bottom:1px dashed #d8ad76}
-#wintergrove .track img{width:34px;height:34px;object-fit:cover;box-shadow:0 0 0 1px #7f493f}
+#wintergrove #trackList .track{width:100%;display:grid;grid-template-columns:24px minmax(0,1fr) 37px;gap:9px;align-items:center;text-align:left;padding:8px 10px;font-size:14px;border-bottom:1px dashed #d8ad76}
 #wintergrove .trackInfo strong,#wintergrove .trackInfo small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#wintergrove .trackInfo small{font-size:11px;color:#8c5239;margin-top:3px}
+#wintergrove .trackInfo small{font-size:12px;color:#8c5239;margin-top:2px}
 #wintergrove .trackIndex,#wintergrove .trackTime{font:12px monospace;color:#90503f;text-align:center}
 #wintergrove .track:hover{background:#ffe6ad}
 #wintergrove .track[aria-current]{color:#932236;background:#ffda88;box-shadow:inset 4px 0 #cf373e}

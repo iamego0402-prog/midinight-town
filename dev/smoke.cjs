@@ -16,6 +16,8 @@ const {spawn}=require('node:child_process'),assert=require('node:assert/strict')
   assert.equal((await fetch(url+'/.env')).status,404);
   const page=await (await fetch(url)).text();
   assert.match(page,/<title>零点小镇.*本地开发/);
+  assert.doesNotMatch(page,/id="nowCover"/);
+  assert.doesNotMatch(await (await fetch(url+'/player.js')).text(),/<img|track\.cover/);
   const board=page.match(/<section [^>]*id="commons"[^>]*>([\s\S]*?)<\/section>/)[1];
   assert.match(board,/id="mapTab"[^>]*>祝福地图/);
   assert.doesNotMatch(board,/id="chat(Tab|Body|Message)"/);
