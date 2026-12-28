@@ -1,0 +1,6 @@
+/*
+  cache-control: no-store
+  content-security-policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://35.215.150.96; img-src 'self' https://35.215.150.96 data: blob:; media-src 'self' https://35.215.150.96 blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'
+  referrer-policy: no-referrer
+  x-content-type-options: nosniff
+  x-robots-tag: noindex, nofollow

@@ -1,0 +1,23 @@
+[Unit]
+Description=Midnight Town
+After=network.target
+
+[Service]
+LoadCredential=sign.key:/etc/town-console/sign.key
+LoadCredential=setup.sha256:/etc/town-console/setup.sha256
+DynamicUser=yes
+StateDirectory=midnight-town
+StateDirectoryMode=0750
+WorkingDirectory=/opt/midnight-town/current
+EnvironmentFile=/etc/midnight-town.env
+ExecStart=/usr/local/bin/node deploy/server.cjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

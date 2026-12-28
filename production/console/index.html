@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>零点小镇 · 镇务室</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/manage/admin.css"><script src="/manage/admin.js" defer></script></head><body>
+<div id="snow" aria-hidden="true"></div>
+<section id="gate"><form id="auth" method="post"><div class="sky"></div><small>零点小镇　/　镇务室</small><h1 id="welcome">正在连接小镇…</h1><p id="intro"></p><div id="credentials" hidden><input autocomplete="username" value="admin" hidden><label>管理员密码<input id="pwd" type="password" required minlength="12" maxlength="128" placeholder="至少 12 位" autocomplete="current-password"></label><label id="confirmPass" hidden>再输入一次<input type="password" id="repeat" autocomplete="new-password"></label><button class="primary" id="submit">登录</button></div><p role="alert" id="loginMsg"></p></form></section>
+<div id="app" hidden>
+<header><div class="wrap"><div class="brand"><b class="pine">✦</b> 零点小镇 <em>镇务室</em></div><div class="right"><small id="stamp" role="status"></small><button id="exit">退出</button></div></div></header>
+<main class="wrap"><nav id="nav"><button data-tab="home" class="active">实时概览</button><button data-tab="content">内容管理</button><button data-tab="radio">零点电台</button><button data-tab="town">小镇设置</button><button data-tab="cloud">服务器</button></nav>
+<section id="home">
+<div class="hero"><div><small id="today"></small><h1>小镇此刻</h1><div class="pair"><strong id="online">—</strong><span><i></i> 人在线</span></div><p id="peak"></p></div><div class="sky"></div></div>
+<div id="metrics" class="metrics"></div>
+<article><div class="between"><h2>访客趋势</h2><div class="group" id="period"><button data-n="24" class="active">24 小时</button><button data-n="7">7 天</button><button data-n="30">30 天</button></div></div>
+<div id="plot"></div><p id="point"></p><small id="explain"></small></article>
+<div class="grid"><article><h2>设备分布 <small>今日</small></h2><div id="devices"></div></article><article><h2>热门挂饰 <small>当前</small></h2><div id="icons"></div></article>
+<article><h2>挂饰地区 <small>访客自填</small></h2><div id="regions"></div></article><article><h2>电台直播</h2><div id="onAir"></div><p id="listeners"></p><button data-go="radio">管理歌单 →</button></article></div>
+</section>
+<section id="content" hidden><h1>内容管理</h1><p>移除的内容立即从小镇隐藏，可在 7 天内恢复。广场只展示最近 100 条聊天。</p><article>
+<div class="group" id="kind"><button data-kind="chat" class="active">广场聊天</button><button data-kind="pin">树上挂饰</button><button data-kind="feedback">意见箱</button><button data-kind="bin">回收站</button></div>
+<form id="search"><input type="search" id="query" placeholder="搜索昵称或内容" maxlength="80"><button>搜索</button></form>
+<div id="rows"></div><div class="between"><button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button></div></article></section>
+<section id="radio" hidden><div class="between"><h1>零点电台</h1><button id="reload">重新加载</button></div><p>修改后点击发布，同步到小镇。调整顺序会改变当前播放进度。下架保留 R2 原文件，可重新加入。</p>
+<article><h2>添加歌曲</h2><p>每首不超过 24 MB，支持 M4A、MP3。选择多首时按文件名命名。封面为可选项。</p><form id="upload"><label>歌曲文件<input id="files" type="file" accept=".m4a,.mp3" multiple required></label><div class="grid"><label>歌名（单首）<input id="songTitle" placeholder="默认使用文件名" maxlength="120"></label><label>歌手<input id="artist" maxlength="100"></label><label>专辑<input id="album" maxlength="100"></label><label>封面（最大 4 MB）<input type="file" id="cover" accept=".jpg,.jpeg,.png"></label></div><button id="add">上传并加入草稿</button> <small id="progress"></small></form></article>
+<article><div class="between"><h2 id="trackTitle">播放顺序</h2><button id="publish" class="primary" disabled>发布歌单</button></div><p id="draft"></p><div id="songs"></div></article><article><h2>已下架歌曲</h2><div id="shelf"></div></article></section>
+<section id="town" hidden><h1>小镇设置</h1><article><h2>全站公告</h2><p id="currentNotice"></p><textarea id="notice" rows="7" aria-describedby="noticeCount" placeholder="最多 1000 字"></textarea><small id="noticeCount" aria-live="polite">0 / 1000 字</small><div class="right"><button class="primary" id="announce">发布公告</button><button id="withdraw">撤回公告</button></div></article>
+<div class="grid"><article><h2>广场发言</h2><p id="chatStatus"></p><button id="switch"></button></article><article><h2>跨年预演</h2><p>模拟零点前 14 秒，使用独立样例数据，不影响线上用户。</p><a class="btn" href="/manage/preview/" target="_blank" rel="noopener">打开预览 ↗</a></article></div>
+<article><h2>操作记录 <small>最近 12 条</small></h2><div id="events"></div></article></section>
+<section id="cloud" hidden><h1>服务器与用量</h1><article><h2>Google Cloud <small>香港 · midnight-town</small></h2><div id="machine"></div><p id="network"></p></article><article><div class="between"><h2>R2 音乐存储</h2><button id="measure">查询用量</button></div><div id="storage"></div><p>桶内文件即时大小与 10 GB 对照。账单按月均存储和账号总操作次数计算。</p></article>
+<article><h2>Cloudflare 请求</h2><div id="usage"></div><a class="btn" href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">打开 Cloudflare ↗</a></article></section>
+<footer>零点小镇　·　北京时间　·　访客按匿名浏览器标识估算</footer></main></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="ask"><h2 id="askTitle"></h2><p id="detail"></p><div class="right"><button id="cancel">取消</button><button class="primary" id="ok">确认</button></div></dialog>
+</body></html>

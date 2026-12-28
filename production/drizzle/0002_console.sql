@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS console_state(k TEXT PRIMARY KEY,v TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS console_events(id INTEGER PRIMARY KEY,at INTEGER,action TEXT,target TEXT);
+CREATE TABLE IF NOT EXISTS console_removed(kind TEXT,id INTEGER,at INTEGER,body TEXT,PRIMARY KEY(kind,id));
+CREATE TABLE IF NOT EXISTS console_hour(h INTEGER,guest INTEGER,device TEXT,listen INTEGER DEFAULT 0,PRIMARY KEY(h,guest));
+CREATE TABLE IF NOT EXISTS console_live(guest INTEGER PRIMARY KEY,ts INTEGER,playing INTEGER);
+CREATE TABLE IF NOT EXISTS console_totals(h INTEGER PRIMARY KEY,peak INTEGER DEFAULT 0,messages INTEGER DEFAULT 0,ornaments INTEGER DEFAULT 0);
+CREATE INDEX IF NOT EXISTS console_listen ON console_live(ts);
+CREATE INDEX IF NOT EXISTS console_active ON ornaments(payload IS NOT NULL);
+CREATE TRIGGER IF NOT EXISTS console_say AFTER INSERT ON messages BEGIN INSERT INTO console_totals(h,messages) VALUES(new.at/3600000,1) ON CONFLICT(h) DO UPDATE SET messages=messages+1; END;
+CREATE TRIGGER IF NOT EXISTS console_hang AFTER INSERT ON ornaments BEGIN INSERT INTO console_totals(h,ornaments) VALUES(new.created/3600000,1) ON CONFLICT(h) DO UPDATE SET ornaments=ornaments+1; END;
+INSERT OR IGNORE INTO console_state VALUES('since',CAST(unixepoch()*1000 AS TEXT));

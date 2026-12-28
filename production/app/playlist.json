@@ -1,0 +1,138 @@
+[
+  {
+    "title": "Jingle Bells",
+    "artist": "Children's Christmas Favorites",
+    "album": "Children's Christmas Favorites",
+    "duration": 142,
+    "audio": "/music/01.m4a",
+    "cover": "/music/01.jpg"
+  },
+  {
+    "title": "Merry Christmas Mr. Lawrence - FYI",
+    "artist": "宇多田ヒカル",
+    "album": "This Is The One (Remastered)",
+    "duration": 230,
+    "audio": "/music/02.m4a",
+    "cover": "/music/02.jpg"
+  },
+  {
+    "title": "First Love",
+    "artist": "宇多田ヒカル",
+    "album": "First Love",
+    "duration": 258,
+    "audio": "/music/03.m4a",
+    "cover": "/music/03.png"
+  },
+  {
+    "title": "你的名字",
+    "artist": "DonotZetah",
+    "album": "你的名字（Prod.By 10K）",
+    "duration": 184,
+    "audio": "/music/04.m4a",
+    "cover": "/music/04.jpg"
+  },
+  {
+    "title": "Family Business",
+    "artist": "Kanye West",
+    "album": "The College Dropout",
+    "duration": 279,
+    "audio": "/music/05.m4a",
+    "cover": "/music/05.png"
+  },
+  {
+    "title": "Bittersweet Poetry",
+    "artist": "Kanye West, John Mayer",
+    "album": "Graduation（日版）",
+    "duration": 242,
+    "audio": "/music/06.m4a",
+    "cover": "/music/06.png"
+  },
+  {
+    "title": "Hey Mama",
+    "artist": "Kanye West",
+    "album": "Late Registration",
+    "duration": 305,
+    "audio": "/music/07.m4a",
+    "cover": "/music/07.png"
+  },
+  {
+    "title": "雪",
+    "artist": "KenRobb",
+    "album": "雪季日记（Snow Season）",
+    "duration": 193,
+    "audio": "/music/08.m4a",
+    "cover": "/music/08.jpg"
+  },
+  {
+    "title": "雪 Distance",
+    "artist": "Capper, 罗言",
+    "album": "Uniconfication",
+    "duration": 166,
+    "audio": "/music/09.m4a",
+    "cover": "/music/09.jpg"
+  },
+  {
+    "title": "MC来了",
+    "artist": "MC HotDog 热狗",
+    "album": "贫民百万歌星",
+    "duration": 223,
+    "audio": "/music/10.m4a",
+    "cover": "/music/10.png"
+  },
+  {
+    "title": "千禧年圣诞最后一夜",
+    "artist": "",
+    "album": "牛窝坑秋冬随笔2024",
+    "duration": 161,
+    "audio": "/music/11.m4a",
+    "cover": "/music/11.jpg"
+  },
+  {
+    "title": "Last Christmas",
+    "artist": "",
+    "album": "Christmas Kisses",
+    "duration": 204,
+    "audio": "/music/12.m4a",
+    "cover": "/music/12.jpg"
+  },
+  {
+    "title": "Snowman",
+    "artist": "",
+    "album": "Snowman",
+    "duration": 166,
+    "audio": "/music/13.m4a",
+    "cover": "/music/13.jpg"
+  },
+  {
+    "title": "All I Want for Christmas Is You",
+    "artist": "",
+    "album": "Merry Christmas",
+    "duration": 242,
+    "audio": "/music/14.m4a",
+    "cover": "/music/14.jpg"
+  },
+  {
+    "title": "Lonely Christmas",
+    "artist": "",
+    "album": "4 A Change & Hits",
+    "duration": 280,
+    "audio": "/music/15.m4a",
+    "cover": "/music/15.jpg"
+  },
+  {
+    "title": "圣诞结XMAS",
+    "artist": "",
+    "album": "圣诞结XMAS",
+    "duration": 216,
+    "audio": "/music/16.m4a",
+    "cover": "/music/16.jpg"
+  },
+  {
+    "title": "I miss your Christmas",
+    "artist": "",
+    "album": "I miss your Christmas",
+    "duration": 168,
+    "audio": "/music/17.m4a",
+    "cover": "/music/17.jpg"
+  }
+]

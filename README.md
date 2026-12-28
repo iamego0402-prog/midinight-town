@@ -1,5 +1,20 @@
 # 零点小镇
 
+## 线上维护入口 · 2026-12-28
+
+请从 [production](production/) 开始。站点为 https://midnight-town.pages.dev/ 。本次是手动快照，提交到 GitHub 不代表已部署。
+
+- 前端和邀请页在 production/pages。Cloudflare Pages 路由、响应头、R2 Worker 与 wrangler.json 一起维护。浏览器会连接正式 API，测试写入前请先切换到隔离环境。
+- 后端在 production/deploy，入口为 server.cjs。业务处理还依赖 production/dist/server/index.js，这是服务器在用的打包文件，内含旧静态资源。请保留此文件，根目录构建脚本无法生成它。管理页面在 production/console，后台预览有独立的 preview 副本。
+- 用 Node.js 24 在 production 目录运行 npm test。测试使用临时凭据和空 SQLite 库，检查 5 个迁移、健康接口及管理首页，需本地端口 28327 和 28328。
+- 部署参考 deploy/midnight-town.service。需单独配置 ORIGIN、DB_FILE、MUSIC_DIR 和 systemd 凭据 sign.key、setup.sha256。控制台 cloud.json 仅为空模板，保留服务器配置。不要公开凭据、用户数据、音乐文件或数据库。反向代理、云端存储和运行环境需独立管理。
+- 核对范围包括 10 个公开页面及资源、服务器程序和迁移文件。Pages Worker 与路由配置来自本地发布目录，未从云端导出验证。
+
+## 旧版开发示例
+
+以下内容仅适用于根目录的历史版本。根目录 npm start 和 npm run build 不对应当前线上版本。
+
+
 在冬日广场的树上挂一份祝福，打开公告牌看点赞排行和祝福地图。广场聊天从首页独立进入。还能在“我的足迹”中找回自己的挂饰和新年信。
 
 ## 第一次启动

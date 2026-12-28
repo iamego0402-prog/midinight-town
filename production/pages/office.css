@@ -1,0 +1,87 @@
+#wintergrove #poEnter span{font-size:20px;line-height:1.15}
+#wintergrove #poInstead{padding-inline:9px}
+#wintergrove #compose .moreActions{gap:7px;flex-wrap:wrap}
+#wintergrove .poPrivate::after,#wintergrove .poLit::after{content:"✉";position:absolute;top:-3px;right:-5px;font:13px/16px system-ui;background:#9e3742;color:#ffeca7;box-shadow:0 0 0 1px #fff3bd;width:16px;text-align:center;border-radius:50%}
+#wintergrove .poLit{z-index:4;outline:2px solid #ffe97e;border-radius:50%;box-shadow:0 0 26px 7px #ffbd4d;animation:poGlow 1.8s ease-in-out infinite alternate}
+@keyframes poGlow{to{box-shadow:0 0 12px 3px #ffb53a;outline-offset:6px}}
+#poFind{position:fixed;top:66%;left:50%;transform:translateX(-50%);max-width:90%;padding:11px 16px;z-index:45;color:#ffedbd;background:#292249;border:2px solid #ffc777;box-shadow:0 4px #150e31;cursor:pointer;font:bold 14px system-ui}
+#postOffice{width:min(402px,calc(100vw - 32px));max-height:90svh;overscroll-behavior:contain;scrollbar-width:thin;padding:0;margin:auto;color:#512e38;border:3px solid #40223e;background:#fff1d7;box-shadow:0 0 0 3px #f3b572,0 0 0 6px #391c38,0 14px 0 4px #211730,0 30px 90px #10102a99;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif}
+#postOffice::backdrop{background:#0b0c2c99}
+#postOffice header{text-align:center;position:relative;background:radial-gradient(ellipse at 50% 130%,#ab5060,transparent 75%),#2c2754;color:#ffedba;padding:17px 0 15px;isolation:isolate}
+#postOffice header:after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:6px;background:repeating-linear-gradient(-55deg,#b34243 0 10px,#fff0d7 10px 16px,#49679a 16px 26px,#fff0d7 26px 32px)}
+#postOffice header small{font-size:10px;letter-spacing:1px;color:#f7c29a}
+#postOffice h2{margin:1px 0;font-size:24px;letter-spacing:.16em;text-shadow:0 3px #482038}
+.poStars{position:absolute;inset:22px 10px auto;font-size:18px;letter-spacing:5px;opacity:.55;z-index:-1}
+#poPage{padding:22px 20px 8px;overflow-wrap:anywhere}
+#postOffice p{margin:7px 0 12px}
+#postOffice #poStatus{font-weight:600;text-align:center;margin:0;padding:1px 16px 12px;color:#a73237}
+#postOffice button{cursor:pointer;background:#ffdda2;border:2px solid #60333a;box-shadow:inset 0 2px #ffffff70,0 3px #703735;padding:8px 11px;color:#512731;font:inherit;font-weight:bold;min-height:40px}
+#postOffice button:disabled{opacity:.55;cursor:default}
+#postOffice button:active{transform:translateY(2px);box-shadow:none}
+#postOffice button.primary,#postOffice button[aria-pressed=true]{background:#a93640;color:#fff1cf}
+#postOffice #poExit{position:absolute;right:6px;top:6px;min-width:40px;line-height:1;background:none;border:none;box-shadow:none;font-size:25px;color:white}
+#postOffice .line{display:flex;flex-wrap:wrap;gap:9px;margin:11px 0;align-items:center}
+#postOffice .line>*{flex:auto}
+#postOffice .tiny{font-size:12px;color:#805042}
+#postOffice .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#postOffice .choices button{font-size:21px;padding:2px}
+#postOffice input,#postOffice textarea,#postOffice select{display:block;box-sizing:border-box;width:100%;border:1px solid #af7e60;background:#fffaf0;padding:9px 10px;color:#40213c;border-radius:2px;line-height:1.6;font-family:inherit;font-size:16px;margin:4px 0 10px}
+#postOffice label{display:block;font-weight:bold;font-size:13px}
+#postOffice textarea{resize:vertical;min-height:116px;line-height:1.65}
+#postOffice .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#postOffice .listItem{display:block;width:100%;text-align:left;margin:9px 0 12px;background:#ffebc7}
+#postOffice .center{text-align:center}
+#postOffice .timer{font:700 22px/1.6 monospace;letter-spacing:1px;text-align:center;color:#9b3236;font-variant-numeric:tabular-nums}
+#postOffice .paper{background:repeating-linear-gradient(#fffbef 0 29px,#ebd6b7 29px 30px);box-shadow:0 2px 6px #632e3526;padding:15px;line-height:30px;white-space:pre-wrap;font-size:16px;border:1px solid #ecc799;animation:poUnfold .55s ease-out;transform-origin:top}
+@keyframes poUnfold{from{transform:translateY(8px) scaleY(.1);opacity:.1}}
+#postOffice .seal{position:relative;width:144px;height:90px;margin:9px auto 17px;display:grid;place-items:center;background:#ffdfab;box-shadow:0 0 0 3px #7c4241,0 7px #b66848;isolation:isolate}
+#postOffice .seal:before,#postOffice .seal:after{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 70%);background:#c37955;z-index:-1}
+#postOffice .seal:after{bottom:6px;background:#fff4cf}
+#postOffice .seal span{font:27px/42px system-ui;text-align:center;width:44px;height:44px;border-radius:50%;background:#b43441;box-shadow:0 3px #70313b,0 0 0 2px #f5ac6e;transform:translateY(7px)}
+@media(prefers-reduced-motion:reduce){#wintergrove .poLit,#postOffice .paper{animation:none}}
+
+/* Private letter placement on the live tree. */
+#postOffice .pinChooser{display:grid;grid-template-columns:48px minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:9px;background:#f5d8a6;padding:10px;border:1px solid #cea06a;box-shadow:inset 0 0 0 3px #ffe8bf}
+#postOffice .pinChooser button{padding:7px 3px;font-size:14px;line-height:1.3}
+#postOffice .pinChooser button:first-of-type{background:#a93640;color:#fff1cf}
+#postOffice .stampIcon{display:grid;place-items:center;width:45px;height:45px;font-size:26px;background:#fff7dc;border:2px dashed #ad693b;line-height:1}
+#wintergrove .mailPicking :is(.townNav,.brand,.phonograph,.propKeys,.mapWrap,.tip button,#quota){display:none!important}
+#wintergrove .mailPicking #canopy button,#wintergrove .mailPicking #pin{pointer-events:none!important}
+#wintergrove .mailPicking #sn-tree{cursor:crosshair}
+#wintergrove .mailPicking .tip{padding:4px 10px;background:#241d40eb;color:#fff1be;text-shadow:0 1px #301832;white-space:normal;line-height:1.25}
+#wintergrove #mailPlaceBar{position:absolute;display:grid;z-index:3;top:10px;left:50%;transform:translateX(-50%);width:min(410px,95%);gap:9px}
+#wintergrove #mailPlaceBar .placeActions,#wintergrove .placeOptions{display:flex;align-items:center;gap:8px;color:#ffedbb;background:#211936ed;box-shadow:0 2px #150e2e;justify-content:space-between;font-size:14px}
+#wintergrove #mailPlaceBar .placeActions{padding:0 3px}
+#wintergrove #mailPlaceBar button{cursor:pointer;white-space:nowrap;touch-action:manipulation;font-size:14px;letter-spacing:0;padding:6px 10px}
+#wintergrove #mailPlaceBar button:disabled{cursor:default}
+#wintergrove #mailPlaceBar .placeOptions{border:1px solid #f1c28a;padding:1px 7px 1px 0;font-size:12px;gap:6px}
+#wintergrove #mailPlaceBar #mailEmoji{display:flex;align-items:center;gap:5px;background:#49304b;color:#ffdf9d;border-right:1px solid #986853;min-height:36px}
+#wintergrove #mailSize{min-width:40px;width:0;flex:1;height:32px;touch-action:pan-y;accent-color:#ffd26a}
+#wintergrove #mailSymbol{font-size:20px;line-height:1}
+#wintergrove #mailValue{font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+#wintergrove .mailPicking .shelf.open{z-index:5}
+#wintergrove .mailPicking.pulling .shelf.open{z-index:2}
+#wintergrove #mailMarker{position:absolute;width:var(--marker-size);height:var(--marker-size);min-width:38px;min-height:38px;display:grid;place-content:center;line-height:1;transform:translate(-50%,-50%);cursor:grab;touch-action:none;user-select:none;-webkit-touch-callout:none;border-radius:50%;border:2px dashed #fff8c3;background:#ffb83327;box-shadow:0 0 14px #ffc450,inset 0 0 9px #ffe78896;z-index:1}
+#wintergrove .pulling #mailMarker{opacity:.28}
+#wintergrove #mailMarker:active{cursor:grabbing;translate:none}
+@media(max-width:360px){
+ #postOffice .pinChooser{grid-template-columns:38px 1.2fr 1fr;gap:6px;padding:6px}
+ #postOffice .pinChooser button{font-size:12px}
+ #postOffice .stampIcon{width:36px;height:36px;font-size:21px}
+ #wintergrove #mailPlaceBar button{font-size:12px;padding:5px 7px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #wintergrove #mailPlaceBar{width:96%;display:flex;justify-content:space-between;gap:12px}
+ #wintergrove #mailPlaceBar .placeActions{flex:1}
+ #wintergrove #mailPlaceBar .placeOptions{flex:1}
+ #wintergrove #mailPlaceBar .placeActions strong{display:none}
+ #wintergrove #mailPlaceBar button{font-size:12px;padding-inline:6px}
+}
+
+#postOffice.flagsAlt :is(.stampIcon,.seal span,.listItem){font-family:"Winter Flags","Microsoft YaHei",system-ui,sans-serif}
+@media(orientation:portrait) and (max-height:730px){
+ #wintergrove #mailPlaceBar .placeOptions{position:absolute;top:calc(69cqh - 10px);width:100%}
+}
+
+#wintergrove .paper #blessingCount{text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}
+#wintergrove .paper small.overLimit,#postOffice .tiny.overLimit{color:#a4241b;font-weight:bold}
