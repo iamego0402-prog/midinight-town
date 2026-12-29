@@ -50,7 +50,8 @@ function media(req,res,{file,type}){
  fs.createReadStream(file,{start,end}).on('error',()=>res.destroy()).pipe(res)
 }
 DB.console=require('./console.cjs')(sqlite);
-const postOffice=require('./office.cjs')(sqlite);
+DB.allowSubmission=require('./guard.cjs').createLimiter();
+const postOffice=require('./office.cjs')(sqlite,{allowSubmission:DB.allowSubmission});
 async function main(){
  const worker=(await import(pathToFileURL(path.join(site,'dist/server/index.js')))).default;
  const port=Number(process.env.PORT||17327),origin=new URL(process.env.ORIGIN).origin,host=new URL(origin).host;

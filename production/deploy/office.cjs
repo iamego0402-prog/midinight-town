@@ -1,5 +1,6 @@
 'use strict';
 const {randomBytes,createHash}=require('node:crypto');
+const {checkFields,createLimiter}=require('./guard.cjs');
 const deadline=Date.parse('2027-01-01T00:00:00+08:00');
 const emoji=/^(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)$/u;
 function check(ok,message='请求不正确',status=400){if(!ok)throw Object.assign(Error(message),{status})}
@@ -13,7 +14,13 @@ function mark(p){
  check([u,v,size,reference,ox,oy].every(Number.isFinite)&&u>=-70&&u<=1550&&v>=-60&&v<=1640&&size>=.05&&size<=1&&reference>=1&&reference<=256&&Math.abs(ox)<=1&&Math.abs(oy)<=1,'请重新选择树枝');
  return JSON.stringify({i,u,v,size,reference,ox,oy})
 }
-module.exports=(db,{demo=false,clock=Date.now}={})=>{
+function letterFields(b){
+ const to=field(b.to,12),from=field(b.from,12),body=field(b.text,300);
+ const issue=checkFields(from,body,to);
+ check(!issue,issue,422);
+ return [to,from,body]
+}
+module.exports=(db,{demo=false,clock=Date.now,allowSubmission=createLimiter()}={})=>{
  const run=(s,...p)=>db.prepare(s).run(...p),one=(s,...p)=>db.prepare(s).get(...p),all=(s,...p)=>db.prepare(s).all(...p);
  const columns='id,owner,created,unlock,recipient,sender,pin,rev';
  const missing='没有找到这封信，可能已撤回或链接不完整。';
@@ -42,11 +49,12 @@ module.exports=(db,{demo=false,clock=Date.now}={})=>{
     const saved=all('SELECT '+columns+',ticket FROM sealed_letters WHERE withdrawn=0 AND id IN (SELECT letter FROM sealed_saved WHERE guest=?) ORDER BY id DESC LIMIT 100',user).map(r=>({...meta(r),ticket:r.ticket}));
     return ok({sent,saved,remaining:remaining()})
    }
+   if(op==='send'||op==='edit')check(allowSubmission(user,now),'提交太频繁，请稍后再试',429);
    if(op==='send'){
     check(demo||now<deadline,'本季投递已结束，仍可拆阅来信。',409);
     check(remaining()>0,'今日的三枚邮票都用完了，明天再来吧。',429);
     const ticket=randomBytes(32).toString('base64url');
-    const r=one('INSERT INTO sealed_letters(owner,ticket,day,created,unlock,pin,recipient,sender,body) VALUES(?,?,?,?,?,?,?,?,?) RETURNING '+columns,user,ticket,day,now,demo?now+60000:deadline,mark(b.pin),field(b.to,12),field(b.from,12),field(b.text,300));
+    const r=one('INSERT INTO sealed_letters(owner,ticket,day,created,unlock,pin,recipient,sender,body) VALUES(?,?,?,?,?,?,?,?,?) RETURNING '+columns,user,ticket,day,now,demo?now+60000:deadline,mark(b.pin),...letterFields(b));
     return ok({...meta(r),ticket})
    }
    if(['edit','withdraw','draft'].includes(op)){
@@ -59,7 +67,7 @@ module.exports=(db,{demo=false,clock=Date.now}={})=>{
      run("UPDATE sealed_letters SET withdrawn=1,body='',sender='',recipient='',ticket=?,rev=rev+1 WHERE id=?",randomBytes(32).toString('hex'),r.id);
      return ok()
     }
-    const changed=one('UPDATE sealed_letters SET recipient=?,sender=?,body=?,pin=?,rev=rev+1 WHERE id=? RETURNING '+columns+',ticket',field(b.to,12),field(b.from,12),field(b.text,300),b.pin===undefined?r.pin:mark(b.pin),r.id);
+    const changed=one('UPDATE sealed_letters SET recipient=?,sender=?,body=?,pin=?,rev=rev+1 WHERE id=? RETURNING '+columns+',ticket',...letterFields(b),b.pin===undefined?r.pin:mark(b.pin),r.id);
     return ok({...meta(changed),ticket:changed.ticket})
    }
    check(typeof b.ticket==='string'&&/^[A-Za-z0-9_-]{43}$/.test(b.ticket),missing,404);

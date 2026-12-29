@@ -1,3 +1,4 @@
+import {testGuard} from './guard-test.mjs'
 import {spawn} from 'node:child_process'
 import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -19,8 +20,8 @@ try {
  assert.equal((await fetch('http://127.0.0.1:28328/')).status,200)
  const sql=new DatabaseSync(db,{readOnly:true})
  const count=sql.prepare('SELECT count(*) AS n FROM migrations').get().n
- sql.close()
- assert.equal(count,5)
+ try{await testGuard(origin,sql)}finally{sql.close()}
+ assert.equal(count,6)
  console.log('Health, admin UI and migrations OK')
 } finally {
  child.kill()

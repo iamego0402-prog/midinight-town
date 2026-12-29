@@ -1,1 +1,1 @@
-{"private":true,"type":"module","engines":{"node":">=24"},"scripts":{"test":"node smoke.mjs","start":"node deploy/server.cjs"}}
+{"private":true,"type":"module","engines":{"node":">=24"},"scripts":{"test":"node --test room.test.mjs && node smoke.mjs","start":"node deploy/server.cjs"}}
