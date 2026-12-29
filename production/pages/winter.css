@@ -46,6 +46,7 @@ button:disabled{cursor:default}
  font-size:14px;line-height:18px;font-weight:700;text-shadow:0 2px #271631;
  box-shadow:0 2px #b45f42,2px 0 #df8c51,-2px 0 #df8c51,inset 0 0 0 2px #59304a,0 4px #210f31,4px 0 #291732,-4px 0 #291732
 }
+#wintergrove #retryRoom{pointer-events:auto;cursor:pointer;color:#ffd498;font-size:12px;text-decoration:underline;text-underline-offset:2px}
 #wintergrove #travelerIcon{width:19px;height:19px}
 #wintergrove #travelerCount{color:#a0f4c4;font-variant-numeric:tabular-nums}
 #wintergrove #travelers:not([data-state="online"]) #travelerCount{color:#f3c2a4;font-size:12px}
@@ -415,6 +416,8 @@ button:disabled{cursor:default}
 #wintergrove .trackInfo small{font-size:12px;color:#8c5239;margin-top:2px}
 #wintergrove .trackIndex,#wintergrove .trackTime{font:12px monospace;color:#90503f;text-align:center}
 #wintergrove .track:hover{background:#ffe6ad}
+#wintergrove .track:enabled .trackTime{font:bold 12px/23px sans-serif;color:#fff4ce;background:#9a3c30;box-shadow:0 2px #612637}
+#wintergrove #seekSong:disabled{cursor:default}
 #wintergrove .track[aria-current]{color:#932236;background:#ffda88;box-shadow:inset 4px 0 #cf373e}
 #wintergrove .running .track[aria-current] .trackIndex{font-size:0}
 #wintergrove .running .track[aria-current] .trackIndex:after{content:"";display:inline-block;width:3px;height:13px;background:#b92b39;box-shadow:-5px 4px #b92b39,5px 2px #b92b39}

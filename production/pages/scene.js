@@ -1,74 +1,3 @@
-// Anonymous identity stays in this browser. Do not send it outside this origin.
-const identityKey='midnight-post-guest-v1';
-let hasServerClock=false,epoch=0;
-const postTime=()=>hasServerClock?epoch+performance.now():Date.now();
-function visitor(){
- let saved;
- try{saved=JSON.parse(localStorage.getItem(identityKey))}catch{}
- if(saved?.expires>Date.now()&&/^[a-f0-9]{64}$/.test(saved.key))return saved.key;
- const key=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
- try{localStorage.setItem(identityKey,JSON.stringify({key,expires:Date.now()+2592000000}))}catch{}
- return key
-}
-function isTuned(){const a=document.getElementById('townAudio');return !!a&&!a.muted&&!a.paused&&!a.ended&&!a.error&&a.volume>0&&a.readyState>=2}
-class WinterRoom extends EventTarget{
- constructor(){
-  super();
-  this.key=visitor();this.generation=0;
-  this.schedule(0);
-  document.addEventListener('visibilitychange',()=>this.schedule(0));
-  window.addEventListener('offline',()=>{this.generation++;this.onerror?.();this.schedule(6000)});
-  window.addEventListener('online',()=>this.schedule(0));
-  window.addEventListener('storage',e=>{if(!e.key||e.key===identityKey)location.reload()})
- }
- schedule(delay){
-  clearTimeout(this.timer);
-  if(!document.hidden)this.timer=setTimeout(()=>this.update(),delay)
- }
- async request(path,opts={}){
-  const response=await fetch('https://35.215.150.96/pages/api'+path,{...opts,cache:'no-store',redirect:'error',signal:opts.signal||AbortSignal.timeout(12000),headers:{...opts.headers,'X-Winter-Guest':this.key}});
-  if(response.status===401){
-   try{localStorage.removeItem(identityKey)}catch{}
-   this.onerror?.();throw Error('访客身份已过期，请刷新')
-  }
-  if(opts.method==='POST'&&(response.ok||response.status===409)){
-   this.generation++;this.schedule(60)
-  }
-  return response
- }
- async update(){
-  const v=this.generation;
-  if(this.pending===v)return;
-  this.pending=v;
-  let delay=4000;
-  try{
-   const began=performance.now();
-   const response=await this.request('/room?listening='+(isTuned()?1:0));
-   if(!response.ok)throw Error('连接失败');
-   const {pins,room,mail,now}=await response.json();
-   if(v!==this.generation)return;
-   if(Number.isFinite(now)){
-    epoch=now-(began+performance.now())/2;
-    hasServerClock=true
-   }
-   const emit=(event,body)=>{
-    const data=JSON.stringify(body);
-    if(this[event]===data)return;
-    this[event]=data;this.dispatchEvent(new MessageEvent(event,{data}))
-   };
-   emit('tree',pins);
-   if(mail.length)emit('inbox',{...mail[0],archive:mail.slice(1)});
-   this.onmessage?.({data:JSON.stringify(room)});
-   if(document.querySelector('#commons:not([hidden]),#plaza:not([hidden])'))delay=1800
-  }catch{
-   if(v===this.generation)this.onerror?.();
-   delay=6000
-  }finally{
-   if(this.pending===v){this.pending=null;if(v===this.generation)this.schedule(delay)}
-  }
- }
-}
-
 (()=>{
 const root=document.getElementById('wintergrove'),$=s=>root.querySelector(s),land=$('#sn-land'),town=$('.town'),tree=$('#sn-tree'),rack=$('.rack'),shade=$('.shade'),ink=$('textarea'),nick=$('#sn-write input[type=text]'),country=$('select'),send=$('#sn-send');
 const bg=document.createElement('canvas'),fir=document.createElement('canvas'),front=document.createElement('canvas'),skyline=document.createElement('canvas');
@@ -95,7 +24,7 @@ const flagData=flagCodes.map(code=>({code,name:chinese?.of(code)||code,english:e
 const regions={"CN-11":"北京","CN-12":"天津","CN-13":"河北","CN-14":"山西","CN-15":"内蒙古","CN-21":"辽宁","CN-22":"吉林","CN-23":"黑龙江","CN-31":"上海","CN-32":"江苏","CN-33":"浙江","CN-34":"安徽","CN-35":"福建","CN-36":"江西","CN-37":"山东","CN-41":"河南","CN-42":"湖北","CN-43":"湖南","CN-44":"广东","CN-45":"广西","CN-46":"海南","CN-50":"重庆","CN-51":"四川","CN-52":"贵州","CN-53":"云南","CN-54":"西藏","CN-61":"陕西","CN-62":"甘肃","CN-63":"青海","CN-64":"宁夏","CN-65":"新疆","CN-71":"台湾","CN-81":"香港","CN-82":"澳门","OTHER":"其他"};
 for(const [code,name] of Object.entries(regions))country.add(new Option(name,code));
 function regionInfo(code){
- if(Object.hasOwn(regions,code))return {name:regions[code],icon:''};
+ if(Object.prototype.hasOwnProperty.call(regions,code))return {name:regions[code],icon:''};
  return flagData.find(f=>f.code===code)
 }
 const flagsOK=(()=>{const c=document.createElement('canvas').getContext('2d');c.font='32px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';return c.measureText('🇨🇳').width<c.measureText('🇨').width*1.65})();
@@ -125,7 +54,7 @@ function ornament(i,x,y,size=1,personal=false,opacity=1,note=null,reference=1){
  const icon=typeof i==='number'?basic[i]:i;
  if(el.textContent!==icon)el.textContent=icon;
  el.letter=note;
- const label=note?.worldIndex!=null?'世界新年寄语 · '+note.name:note?.townIndex!=null?'小镇准备的祝福 '+(note.townIndex+1)+' · '+icon:note?(note.mine?'我的往日挂饰 ':'查看留言 ')+icon:'预览 '+icon;
+ const label=note?.worldIndex!=null?'世界新年寄语 · '+note.name:note?.townIndex!=null?'小镇准备的祝福 '+(note.townIndex+1)+' · '+icon:note?(note.mine?'我的挂饰 ':'查看留言 ')+icon:'预览 '+icon;
  if(el.getAttribute('aria-label')!==label)el.setAttribute('aria-label',label);
  el.className='emoji story cursor-interaction'+(note?.worldIndex!=null?' worldFlag':'')+(note?.townIndex!=null?' townGift':'')+(personal?' past':'')+(!note?' quiet':'')+(note?.privateId===officeTarget?' poLit':note?.privateId?' poPrivate':'');
  el.disabled=!note;
@@ -391,7 +320,7 @@ function planWalk(p){
   if(Math.abs(dx)<Math.min(14,(p.hi-p.lo)*.37))continue;
   if(p.lane!==null){
    const y=p.lane+(p.lane>=260?1:-1)*rand()*1.5;
-   if(walkers.some(q=>q!==p&&nearPerson({x,y},q.path.at(-1)||q)))continue;
+   if(walkers.some(q=>q!==p&&nearPerson({x,y},q.path[q.path.length-1]||q)))continue;
    p.path=[{x,y}];p.face=Math.sign(dx);return
   }
   const y=Math.max(floorAt(x),201+rand()*16);
@@ -405,7 +334,7 @@ function planWalk(p){
    path.push({x,y:safe})
   }
   path.push({x,y});
-  if(walkers.some(q=>q!==p&&nearPerson({x,y},q.path.at(-1)||q)))continue;
+  if(walkers.some(q=>q!==p&&nearPerson({x,y},q.path[q.path.length-1]||q)))continue;
   p.path=path;p.face=Math.sign(dx);return
  }
  p.wait=.45+rand()
@@ -692,23 +621,34 @@ function updateCountdown(){
  drawClock(days+'天 '+time)
 }
 updateCountdown();
-let today=bjDay(),selectedDay=today,records={},viewing=null,seenAt=0;
+let today=bjDay(),records={},viewing=null,seenAt=0;
 const began=performance.now();
-function selectDay(d){selectedDay=d;const r=records[d];own=r&&!r.deleted?r:null;domDirty=dirty=true}
+const dailyLimit=3;
+// Persisted records are keyed by ID. Legacy local-only pins still use their date.
+function pinKey(p){return p.id?'pin-'+p.id:p.day}
+function recordFor(p){return p&&records[pinKey(p)]}
+function selectPin(p){
+ const r=recordFor(p);
+ own=r&&!r.deleted?r:null;
+ domDirty=dirty=true
+}
+function todaysPins(){return Object.values(sharedPins).filter(p=>p.day===today)}
+function currentPin(){return todaysPins().filter(p=>!p.deleted).sort((a,b)=>b.id-a.id)[0]}
+function missingRegion(){return todaysPins().find(p=>!p.deleted&&(!p.cc||p.cc==='CN'))}
 const otherPins=new Map();
 let privatePins={},sharedPins={},saving=false,draftSource=null;
 function syncOwn(){
  records={...privatePins,...sharedPins};
- if(lastRemoved&&!records[lastRemoved.day]?.deleted)lastRemoved=null;
- selectDay(records[selectedDay]&&!records[selectedDay].deleted?selectedDay:today);
+ if(lastRemoved&&!recordFor(lastRemoved)?.deleted)lastRemoved=null;
+ selectPin(own&&recordFor(own)?own:lastRemoved?null:currentPin());
  chip();refreshFootprints()
 }
 function syncPin(p){
  if(!p.deleted)p={...p,size:storedPinSize(p)};
  if(p.mine){
-  const previous=sharedPins[p.day];
+  const previous=sharedPins[pinKey(p)];
   if(previous&&previous.rev>p.rev)return;
-  sharedPins[p.day]=p;
+  sharedPins[pinKey(p)]=p;
   syncOwn();
   if(!saving&&!ptr)status()
  }else{
@@ -723,16 +663,19 @@ function ensureDay(){
  const day=bjDay();if(day===today)return;
  today=day;
  if(ptr)clearDrag();
- selectDay(today);ghost=null;
- if(draft&&records[draft.day])selectDay(draft.day);
+ selectPin(draftSource||currentPin());ghost=null;
  chip();refreshFootprints();
  if(!shade.hidden&&!reader.hidden)return;
- if(!shade.hidden&&draft&&!records[draft.day]){draft.day=today;$('#publishHint').textContent='已过北京时间零点，将使用今天的名额。'}
+ if(!shade.hidden&&draft&&!draftSource){draft.day=today;$('#publishHint').textContent='已过北京时间零点，将使用今天的名额。'}
  status()
 }
-function used(){return !!records[today]}
+function full(){return todaysPins().length>=dailyLimit}
 function activePosts(){return Object.values(records).filter(r=>r&&!r.deleted)}
-function chip(){quota.textContent='今日 '+(used()?1:0)+'/1';quota.setAttribute('aria-label',used()?'今日已挂一枚，次日北京时间零点更新':'今天可挂一枚表情')}
+function chip(){
+ const count=todaysPins().length;
+ quota.textContent='今日 '+count+'/'+dailyLimit;
+ quota.setAttribute('aria-label','今日已用 '+count+' 枚，还可挂 '+(dailyLimit-count)+' 枚，北京时间零点更新')
+}
 // A tap may synthesize a second click over a just-opened postcard.
 let touchFromTree=false;
 root.addEventListener('pointerdown',e=>{
@@ -796,7 +739,7 @@ for(const [id,step] of [['#giftNext',1],['#giftBack',-1]]){
 }
 $('#readerClose').onclick=$('#returnTree').onclick=()=>closeDialog();
 zoomNote.onclick=()=>{const h=viewing;closeDialog();if(h)zoomTo(cam.z*4,h.x,h.y,true)};
-pickMine.onclick=()=>{let r=viewing;closeDialog();if(r?.mine){selectDay(r.day);status();letter(own)}};
+pickMine.onclick=()=>{let r=viewing;closeDialog();if(r?.mine){selectPin(r);status();letter(own)}};
 
 let cam={x:0,y:0,z:1},hitMarks=[],domDirty=true,dirty=true,ptr=null;
 let typed=false;
@@ -980,9 +923,9 @@ function locateOwn(){
 my.onclick=locateOwn;
 let reserved=[];
 function layoutPosts(){
- const current=draft||own;
+ const current=draft?draftSource:own;
  // Never move a saved ornament in response to another person's placement.
- reserved=activePosts().filter(r=>r.day!==current?.day).map(r=>{
+ reserved=activePosts().filter(r=>!current||pinKey(r)!==pinKey(current)).map(r=>{
   const [x,y]=pinPosition(r);return {r,x,y}
  })
 }
@@ -1407,10 +1350,14 @@ navArt();
 $('#noticeSky').getContext('2d').drawImage($('#mapSky'),0,0,230,46);
 const noticeBody=$('#noticeBody'),noticeCopy=$('#noticeCopy');
 let votes=new Set(),comments=[],likeTotals={},online=0,connected=false,sending=false,treeReady=false;
-const travelers=$('#travelers'),travelerCount=$('#travelerCount');
+const travelers=$('#travelers'),travelerCount=$('#travelerCount'),retryRoom=$('#retryRoom');
+const retryHint='正在重新连接，祝福内容已保留。';
+retryRoom.onclick=()=>events.restart();
 function presence(){
  const ready=connected&&Number.isSafeInteger(online)&&online>0;
  const label=ready?online+' 位':'重连中';
+ retryRoom.hidden=ready;
+ travelerCount.hidden=!ready;
  if(travelerCount&&travelerCount.textContent!==label){
   travelers.dataset.state=ready?'online':'offline';
   travelerCount.textContent=label
@@ -1418,16 +1365,18 @@ function presence(){
  return ready?'当前旅人 '+label:'正在重新连接…'
 }
 const waiting=new Set();
+let chatWarning='',chatWarningUntil=0;
 function roomStatus(note){
  $('#roomState').textContent=note||(connected?(!noticeBody.hidden?'':mapBody.hidden?'点赞排行':'同数并列'):'正在重新连接…');
  const status=presence();
- if($('#chatState').textContent!==(note||status))$('#chatState').textContent=note||status;
+ const chatLabel=connected&&performance.now()<chatWarningUntil?chatWarning:(note||status);
+ if($('#chatState').textContent!==chatLabel)$('#chatState').textContent=chatLabel;
  postChat.disabled=townClosed||!chatInput.value.trim()||sending||!connected
 }
 async function action(path,payload){
  const response=await events.request(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
- const data=await response.json();
- if(!response.ok)throw new Error(data.error||'操作失败');
+ const data=response.data;
+ if(!response.ok)throw Object.assign(new Error(data.error||'操作失败'),{status:response.status});
  return data;
 }
 let townClosed=false,lastNotice=null,musicRevision=null;
@@ -1467,7 +1416,8 @@ function syncUnread(){
  if(lastNotice!==null&&(!current||(visible&&!commons.hidden&&!noticeBody.hidden))){
   saveMarker('notice',current);
  }
- const latest=comments.findLast(m=>!m.mine)?.id||0;
+ let latest=0;
+ for(let i=comments.length-1;i>=0;i--)if(!comments[i].mine){latest=comments[i].id;break}
  if(visible&&!plaza.hidden&&chatFeed.scrollHeight-chatFeed.scrollTop-chatFeed.clientHeight<56&&latest>Number(seenTown.chat)){
   saveMarker('chat',String(latest));
  }
@@ -1526,26 +1476,35 @@ function applyTownSettings(data){
 
 function receive(data){
  applyTownSettings(data);
+ const recovered=!connected;
  connected=true;online=data.online;
+ if($('#publishHint').textContent===retryHint)$('#publishHint').textContent='连接已恢复，请再次确认提交。';
  if(!footprints.hidden)footStatus();
  const dirtyBoard=JSON.stringify(likeTotals)!==JSON.stringify(data.counts)||JSON.stringify([...votes])!==JSON.stringify(data.likes);
- const newMessages=comments.length!==data.messages.length||comments.at(-1)?.id!==data.messages.at(-1)?.id;
+ const newMessages=comments.length!==data.messages.length||comments[comments.length-1]?.id!==data.messages[data.messages.length-1]?.id;
  likeTotals=data.counts;votes=new Set(data.likes);comments=data.messages;
  if(!plaza.hidden&&newMessages)drawChat(false);
  syncUnread();
  if(dirtyBoard)updateReaderLike();
  if(!commons.hidden&&!boardBody.hidden&&dirtyBoard)refreshBoard();
- roomStatus()
+ roomStatus();
+ if(recovered)officeUI?.connected()
 }
-const events=new WinterRoom();
-for(const t of ['playing','pause','volumechange','ended'])document.getElementById('townAudio').addEventListener(t,()=>events.schedule(150));
+const events=winterConnection;
+let lastTuned=isTuned();
+for(const t of ['playing','pause','volumechange','ended'])document.getElementById('townAudio').addEventListener(t,()=>{
+ const tuned=isTuned();
+ if(tuned===lastTuned)return;
+ lastTuned=tuned;
+ events.schedule(150)
+});
 setInterval(()=>{if(document.hidden&&isTuned())events.update()},20000);
 events.addEventListener('tree',e=>{
  const snapshot=JSON.parse(e.data);
  sharedPins={};otherPins.clear();
  for(const p of snapshot){
    if(!p.deleted)p.size=storedPinSize(p);
-   if(p.mine)sharedPins[p.day]=p;
+   if(p.mine)sharedPins[pinKey(p)]=p;
    else if(!p.deleted)otherPins.set(p.id,p)
  }
  treeReady=true;syncOwn();status();
@@ -1590,11 +1549,11 @@ function drawRanks(){
  const label=!treeReady?'正在收集祝福…':total?rows.length+' 个地区 · '+total+' 份祝福':'等待第一份地区祝福';
  if(summary.textContent!==label)summary.textContent=label;
  $('#mapNote').textContent=missing?'另有 '+missing+' 份祝福未标注具体地区，不参与排名':'只统计已选地区、仍挂在树上的祝福';
- const current=records[today],needsPlace=current&&!current.deleted&&(!current.cc||current.cc==='CN');
+ const current=currentPin(),needsPlace=missingRegion();
  $('#mapEmpty').hidden=!treeReady||(total>0&&(rows.length>2||!!current&&!needsPlace));
  $('#mapEmpty strong').textContent=total?'为你的地区添一份祝福':'点亮第一个地区';
  $('#mapEmpty p').hidden=!!total;
- $('#mapFirst').hidden=!!current?.deleted;
+ $('#mapFirst').hidden=full()&&!needsPlace;
  $('#mapFirst').textContent=needsPlace?'给今天的祝福选地区':'去挂祝福';
  list.hidden=!total;
  const frag=document.createDocumentFragment();
@@ -1688,7 +1647,7 @@ function chatRow({name,icon,text,at},mine){
  body.append(line,node('p','',text));el.append(node('div','emoji chatIcon',icon),body);return el
 }
 function drawChat(first=true){
- const follow=first||chatFeed.scrollHeight-chatFeed.scrollTop-chatFeed.clientHeight<56||comments.at(-1)?.mine;
+ const follow=first||chatFeed.scrollHeight-chatFeed.scrollTop-chatFeed.clientHeight<56||comments[comments.length-1]?.mine;
  const previous=chatFeed.scrollTop,frag=document.createDocumentFragment();
  if(!comments.length)frag.append(node('p','firstMessage','还没有人发言，来和小镇打个招呼吧。'));
  for(const m of comments)frag.append(chatRow(m,m.mine));
@@ -1755,18 +1714,24 @@ function openRoom(panel){
 $('#openBoard').onclick=()=>openRoom(commons);$('#openChat').onclick=()=>openRoom(plaza);
 for(const key of ['notice','board','map'])$('#'+key+'Tab').onclick=()=>switchBoard(key);
 $('#roomClose').onclick=$('#chatClose').onclick=closeDialog;
-chatInput.oninput=()=>roomStatus();
+chatInput.oninput=()=>{chatWarningUntil=0;roomStatus()};
 chatInput.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();postChat.click()}};
 postChat.onclick=async()=>{
  const text=chatInput.value.trim().slice(0,100);
  if(sending||!connected||!text||plaza.hidden)return;
- const sender=records[today];sfx.unlock();sending=true;roomStatus();
+ const sender=currentPin();sfx.unlock();sending=true;chatWarningUntil=0;roomStatus();
  try{
   await action('/say',{name:sender?.name||'',icon:sender?.i||sel,text});
   if(!plaza.hidden)sfx.ui('sent');
   if(chatInput.value.trim()===text)chatInput.value='';
   sending=false;roomStatus()
- }catch(err){if(!plaza.hidden)sfx.ui('retry');sending=false;roomStatus(err.message==='请稍后再发'?err.message:'未发出，请重试')}
+ }catch(err){
+  if(!plaza.hidden)sfx.ui('retry');
+  sending=false;
+  chatWarning=[400,403,422,429].includes(err.status)?err.message:'未发出，请重试';
+  chatWarningUntil=performance.now()+6500;
+  roomStatus()
+ }
  if(!plaza.hidden)chatInput.focus({preventScroll:true})
 };
 // Use the same visitor-owned records as the tree, never the public ornament list.
@@ -1791,7 +1756,7 @@ function footAction(label,key,description,activate){
 }
 function refreshFootprints(){
  if(footprints.hidden)return;
- const pins=activePosts().sort((a,b)=>b.day.localeCompare(a.day));
+ const pins=activePosts().sort((a,b)=>b.at-a.at||(b.id||0)-(a.id||0));
  sentTab.firstElementChild.textContent=pins.length;
  mailTab.firstElementChild.textContent=footLetters.length;
  const items=mailView?footLetters:pins;
@@ -1812,9 +1777,9 @@ function refreshFootprints(){
    const stamp=new Date(item.at+zoneShift).toISOString().slice(11,16);
    const time=node('time','',item.day.replaceAll('-','.')+'  '+stamp);
    time.dateTime=new Date(item.at).toISOString();
-   line.append(time,footAction('定位',item.day,'定位 '+item.day+' 的挂饰 '+item.i,()=>{
-    if(!records[item.day]||records[item.day].deleted){refreshFootprints();return}
-    closeDialog();selectDay(item.day);locateOwn();pin.focus({preventScroll:true})
+   line.append(time,footAction('定位',pinKey(item),'定位 '+item.day+' '+stamp+' 的挂饰 '+item.i,()=>{
+    if(!recordFor(item)||recordFor(item).deleted){refreshFootprints();return}
+    closeDialog();selectPin(item);locateOwn();pin.focus({preventScroll:true})
    }));
    const message=node('p','',item.text);message.dir='auto';
    const signature=node('div','footBy');
@@ -1829,9 +1794,9 @@ function refreshFootprints(){
  if(!items.length){
   const art=$('#footArt'),original=$(mailView?'#sn-logo':'#sn-basket');
   art.width=original.width;art.height=original.height;art.getContext('2d').drawImage(original,0,0);
-  const removed=records[today]?.deleted;
+  const removed=full();
   $('#footEmpty strong').textContent=mailView?'还没有收到新年信':removed?'今天的挂饰已取下':'雪地上还没有足迹';
-  $('#footEmpty p').textContent=mailView?'元旦零点，来拆一封新年信。':removed?'明天可以再挂一枚。':'在树上挂一枚表情，写下第一句祝福。';
+  $('#footEmpty p').textContent=mailView?'元旦零点，来拆一封新年信。':removed?'今日名额已用完，明天可以再挂三枚。':'在树上挂一枚表情，写下第一句祝福。';
   $('#footFirst').hidden=mailView||!!removed
  }
  footStatus();footScroll.scrollTop=scroll;
@@ -1848,7 +1813,7 @@ function startGreeting(){closeDialog();basket(true);$('#trayHide').focus({preven
 $('#footFirst').onclick=startGreeting;
 $('#mapFirst').onclick=()=>{
  ensureDay();
- const current=records[today];
+ const current=missingRegion();
  if(!current)return startGreeting();
  closeDialog();
  if(!current.deleted){letter(current);country.focus({preventScroll:true})}
@@ -1868,8 +1833,8 @@ function status(msg){
   return
  }
  chip();
- tip.textContent=msg||(tapIcon?'点树枝放置 '+tapIcon+' · 点空地取消':'')||(own?(selectedDay===today?'可拖动换位':'往日挂饰'):lastRemoved?'已删除':used()?'明天再来挂一枚':'拖或点选表情 · 点挂饰看留言');
- my.hidden=edit.hidden=removeBtn.hidden=!own;undoBtn.hidden=!!own||!lastRemoved
+ tip.textContent=msg||(tapIcon?'点树枝放置 '+tapIcon+' · 点空地取消':'')||(own?(own.day===today?'可拖动换位':'往日挂饰'):lastRemoved?'已删除':full()?'今日三枚已用完':'拖或点选表情 · 点挂饰看留言');
+ my.hidden=edit.hidden=removeBtn.hidden=!own;undoBtn.hidden=!lastRemoved
 }
 function pinError(message){
  sfx.ui('retry');
@@ -1880,25 +1845,25 @@ async function writePin(op,day,item,before){
  if(saving)return false;
  sfx.unlock();
  const saved=()=>{sfx.ui(op==='remove'?'erase':'hang');return true};
- const active=records[day];
+ const active=recordFor(before);
  if(active?.id!==before?.id||active?.rev!==before?.rev||!!active!==!!before){
   pinError('挂饰已更新，请重新打开');return false
  }
  // Posts saved by the earlier private-only preview stay on this device.
  if(before&&!before.id){
   privatePins[day]=op==='remove'?{day,deleted:true}:item;
-  syncOwn();selectDay(day);persist();return saved()
+  syncOwn();selectPin(before);persist();return saved()
  }
- if(!connected){pinError('连接恢复后请重试');return false}
+ if(!connected){events.schedule(0);pinError(retryHint);return false}
  saving=true;send.disabled=true;unpin.disabled=true;
  try{
   const response=await events.request('/ornament',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({op,day,id:before?.id,rev:before?.rev,item})});
-  const data=await response.json();
+  const data=response.data;
   if(!response.ok){pinError(data.error||'保存失败，请重试');return false}
-  syncPin(data.pin);selectDay(day);return saved()
+  syncPin(data.pin);selectPin(data.pin);return saved()
  }catch{
-  pinError('未能保存，请检查连接');return false
+  events.schedule(0);pinError('保存未确认，请稍后核对挂饰。');return false
  }finally{
   saving=false;updateBlessing();unpin.disabled=false
  }
@@ -1910,13 +1875,13 @@ async function removeOwn(){
  if(!await writePin('remove',target.day,null,draft?draftSource:target))return;
  lastRemoved={...target};draft=null;ghost=null;arrival=0;
  if(!shade.hidden)closeDialog();
- domDirty=dirty=true;drawPin(null);status(target.day===today?'已删除，名额已用':'已删除');persist()
+ domDirty=dirty=true;drawPin(null);status(target.day===today?'已删除，仍占一枚名额':'已删除');persist()
 }
 removeBtn.onclick=unpin.onclick=removeOwn;
 undoBtn.onclick=async()=>{
- if(!lastRemoved||!records[lastRemoved.day]?.deleted||saving)return;
+ if(!lastRemoved||!recordFor(lastRemoved)?.deleted||saving)return;
  const removed=lastRemoved;
- if(!await writePin('undo',removed.day,removed,records[removed.day]))return;
+ if(!await writePin('undo',removed.day,removed,recordFor(removed)))return;
  lastRemoved=null;
  choose(own.i,false);status();persist();
  if(cam.z>1)my.click()
@@ -2128,14 +2093,14 @@ function moveIcon(e){
  ptr.point=p;
  floatEl.style.left=x/W*100+'%';floatEl.style.top=y/H*100+'%';
  floatEl.classList.toggle('allowed',!!p);
- const hint=placement?(p?'松开预览，不会立即寄出':'请移到树枝上'):p?(ptr.relocate?'松开保存新位置':used()?'松开可替换今天的挂饰':'松开，写下你的祝福'):(ptr.relocate?'松开回到原位':'让表情碰到树枝');
+ const hint=placement?(p?'松开预览，不会立即寄出':'请移到树枝上'):p?(ptr.relocate?'松开保存新位置':'松开，写下你的祝福'):(ptr.relocate?'松开回到原位':'让表情碰到树枝');
  if(tip.textContent!==hint)status(hint)
 }
 function prepareBasket(){
  if(placement)return true;
  ensureDay();
- if(records[today]?.deleted){basket(false);status('今日名额已用');return false}
- selectDay(today);status();return true
+ if(full()){basket(false);status('今日三枚已用完，可修改已有挂饰');return false}
+ status();return true
 }
 function beginDrag(e,b,relocate){
  if(saving||!b||b.disabled||e.button!==0||ptr||!shade.hidden||e.isPrimary===false||fingers.size)return;
@@ -2382,21 +2347,21 @@ function closeDialog(){
 function letter(p,fromBasket=false){
  if(!p||!shade.hidden||saving)return;
  ensureDay();
- const day=fromBasket?today:(p.day||today),prior=records[day];
- if(prior?.deleted){status('今日名额已用');return}
- selectDay(day);
+ const day=fromBasket?today:(p.day||today),prior=fromBasket?null:recordFor(p);
+ if(fromBasket&&full()){status('今日三枚已用完，可修改已有挂饰');return}
+ if(!fromBasket&&(!prior||prior.deleted)){status('挂饰已取下');return}
+ if(prior)selectPin(prior);
  draftSource=prior;draft={...p,day};ghost=null;drawItem(stamp,draft.i);
  activateModal(compose);
- const replacing=fromBasket&&!!prior;
- unpin.hidden=!prior||replacing;
- send.textContent=replacing?'替换今日挂饰':prior?'保存修改':'挂上祝福';
- $('#sn-title').textContent=replacing?'今天已挂过一枚':prior?'修改我的祝福':'写给未谋面的你';
- $('#publishHint').textContent=prior&&!prior.id?'这枚旧版挂饰仅在当前浏览器可见。':replacing?'保存后替换原挂饰，其他访客可查看。':'挂上后，所有访客都能看到祝福、署名和地区，请勿填写隐私信息。';
+ unpin.hidden=!prior;
+ send.textContent=prior?'保存修改':'挂上祝福';
+ $('#sn-title').textContent=prior?'修改我的祝福':'写给未谋面的你';
+ $('#publishHint').textContent=prior&&!prior.id?'这枚旧版挂饰仅在当前浏览器可见。':'挂上后，所有访客都能看到祝福、署名和地区，请勿填写隐私信息。';
  sizeInput.value=round(100*(draft.size||1));sizeInput.oninput();
  ink.value=prior?.text||'';nick.value=prior?.name||'';
  // Preserve the original region on older notes until their owner changes it.
  country.querySelector('[data-legacy]')?.remove();
- if(prior?.cc&&!Object.hasOwn(regions,prior.cc)&&regionInfo(prior.cc)){
+ if(prior?.cc&&!Object.prototype.hasOwnProperty.call(regions,prior.cc)&&regionInfo(prior.cc)){
   const old=new Option('保留原地区（'+regionInfo(prior.cc).name+'）',prior.cc);
   old.dataset.legacy='';country.add(old,1)
  }
@@ -2410,7 +2375,7 @@ $('#compose .close').addEventListener('touchend',e=>{
  e.preventDefault();sfx.ui('fold');closeDialog()
 },{passive:false});
 shade.onpointerdown=e=>{if(e.target===shade&&compose.hidden){e.preventDefault();sfx.ui('fold');closeDialog()}};
-shade.onkeydown=e=>{if(e.key==='Escape'){sfx.ui('fold');closeDialog()}if(e.key==='Tab'){let a=Array.from(shade.querySelectorAll('button:not(:disabled),input,select,textarea')).filter(el=>el.offsetWidth>0);if(e.shiftKey&&a[0]===document.activeElement){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&a.at(-1)===document.activeElement){e.preventDefault();a[0].focus()}}};
+shade.onkeydown=e=>{if(e.key==='Escape'){sfx.ui('fold');closeDialog()}if(e.key==='Tab'){let a=Array.from(shade.querySelectorAll('button:not(:disabled),input,select,textarea')).filter(el=>el.offsetWidth>0);if(e.shiftKey&&a[0]===document.activeElement){e.preventDefault();a[a.length-1].focus()}else if(!e.shiftKey&&a[a.length-1]===document.activeElement){e.preventDefault();a[0].focus()}}};
 function updateBlessing(){
  const count=countBody(ink,$('#blessingCount'));
  send.disabled=saving||!count||count>bodyLimit;
@@ -2420,8 +2385,8 @@ ink.oninput=updateBlessing;
 send.onclick=async()=>{
  if(!draft||!updateBlessing())return;
  ensureDay();
- const day=draft.day,prior=records[day];
- if(prior?.deleted){closeDialog();status('该挂饰已删除');return}
+ const day=draft.day,prior=draftSource;
+ if(!prior&&full()){pinError('今天已用完三枚挂饰名额');return}
  const item={...draft,text:ink.value.trim(),name:nick.value.trim(),cc:country.value,at:prior?.at||postTime()};
  if(!await writePin(prior?'edit':'place',day,item,draftSource))return;
  lastRemoved=null;arrival=performance.now();choose(own.i,false);closeDialog();drawPin(own);status();persist()
@@ -3078,8 +3043,8 @@ function hitTestProp(sx,sy,padCss=0){
  add(snow,p.x-9,p.y-17,19,19);add(snow,p.hx-8,p.hy-(p.detached?7:13),17,p.detached?14:20);
  add(snow,p.x-14,p.y-17,29,9,false);
  // A quick repeat tap can land on the launch point during a jump.
- if(padCss&&sled.taps.length&&performance.now()-sled.taps.at(-1)<1200)add(sled,sled.x-22,sled.y-21,44,23);
- if(padCss&&snow.taps.length&&performance.now()-snow.taps.at(-1)<1200)add(snow,snow.x-10,snow.y-29,20,30);
+ if(padCss&&sled.taps.length&&performance.now()-sled.taps[sled.taps.length-1]<1200)add(sled,sled.x-22,sled.y-21,44,23);
+ if(padCss&&snow.taps.length&&performance.now()-snow.taps[snow.taps.length-1]<1200)add(snow,snow.x-10,snow.y-29,20,30);
  const solid=rects.find(q=>x>=q.l&&x<q.l+q.w&&y>=q.t&&y<q.t+q.h);
  if(solid||!padCss)return solid?.p||null;
  const b=land.getBoundingClientRect(),pxX=cam.z*b.width/W,pxY=cam.z*b.height/H;
@@ -3294,6 +3259,7 @@ function createMidnight(){
  let inbox=null,offered=0;
  events.addEventListener('inbox',e=>{
   inbox=JSON.parse(e.data);
+  if(!inbox){footLetters=[];inboxButton.hidden=true;refreshFootprints();return}
   footLetters=[{year:inbox.year,opened:inbox.opened},...(inbox.archive||[])];
   refreshFootprints();
   inboxButton.hidden=false;
@@ -3358,9 +3324,9 @@ function createMidnight(){
   postStatus.textContent='';
   try{
     const response=await events.request('/letter',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({year:show.year}),signal:AbortSignal.timeout(6000)});
+      body:JSON.stringify({year:show.year})},6000);
     if(!response.ok)throw new Error('delivery');
-    const mail=await response.json();
+    const mail=response.data;
     const entry=footLetters.find(item=>item.year===mail.year);
     if(entry)entry.opened=true;
     if(show!==current||current.exit!==null)return;
@@ -4022,7 +3988,7 @@ function tick(ms){
 }
 resetProps();layout();
 officeUI=mountOffice({
- guest:events.key, sound:n=>sfx.ui(n),
+ online:()=>connected,request:opts=>events.request('/postoffice',opts), sound:n=>sfx.ui(n),
  pins(arr,id){officePins=arr;officeTarget=id;domDirty=dirty=true},
  focus(p){
   if(!shade.hidden)closeDialog();
@@ -4040,4 +4006,5 @@ officeUI=mountOffice({
 });
 new ResizeObserver(layout).observe(town);
 requestAnimationFrame(tick);
+events.attach();
 })();

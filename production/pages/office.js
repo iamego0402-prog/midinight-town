@@ -32,9 +32,9 @@ function mountOffice(game){
  dlg.oncancel=e=>{e.preventDefault();leave()};
  async function api(op,data={}){
   let r;
-  try{r=await fetch('https://35.215.150.96/pages/api/postoffice',{method:'POST',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json','X-Winter-Guest':game.guest},body:JSON.stringify({...data,op}),signal:AbortSignal.timeout(12000)})}
+  try{r=await game.request({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,op})})}
   catch{throw Error('暂时无法连接邮局，请稍后重试。')}
-  const result=await r.json();if(!r.ok)throw Error(result.error||'投递失败');
+  const result=r.data;if(!r.ok)throw Error(result.error||'投递失败');
   offset=result.now-performance.now();mode=result.demo;return result
  }
  function paint(){
@@ -201,9 +201,14 @@ function mountOffice(game){
   }else if(history.state?.letter)locate(history.state.letter)
  }
  window.addEventListener('hashchange',arrival);
- arrival();refresh().catch(()=>{});
- setInterval(()=>{if(!document.hidden)refresh().catch(()=>{})},20000);
+ // Wait for the room to choose a working route before resolving a shared link.
+ let started=false;
+ setInterval(()=>{if(!document.hidden&&game.online())refresh().catch(()=>{})},20000);
  return {home,visit,
+  connected(){
+   if(!started){started=true;arrival()}
+   refresh().catch(()=>{})
+  },
   night(active){
    if(active){
     find.hidden=true;

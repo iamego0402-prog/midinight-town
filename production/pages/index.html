@@ -2,8 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://35.215.150.96" crossorigin>
+<script src="/room.js" defer fetchpriority="high"></script>
 <title>零点小镇｜12 月 31 日，树下见</title>
-<meta name="description" content="挂上一枚心愿，和远方的人听同一首歌。23:59，来树下一起倒数。">
+<meta name="description" content="挂上一枚心愿，点一首喜欢的歌。23:59，来树下一起倒数。">
 <link rel="canonical" href="https://midnight-town.pages.dev/">
 <link rel="icon" type="image/png" href="/town-icon.png">
 <link rel="apple-touch-icon" href="/town-icon.png">
@@ -13,7 +15,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:url" content="https://midnight-town.pages.dev/">
 <meta property="og:title" content="零点小镇｜12 月 31 日，树下见">
-<meta property="og:description" content="挂上一枚心愿，和远方的人听同一首歌。23:59，来树下一起倒数。">
+<meta property="og:description" content="挂上一枚心愿，点一首喜欢的歌。23:59，来树下一起倒数。">
 <meta property="og:image" content="https://midnight-town.pages.dev/town-share-2027.jpg">
 <meta property="og:image:width" content="600">
 <meta property="og:image:height" content="600">
@@ -21,7 +23,7 @@
 <meta property="og:image:alt" content="零点小镇雪夜里挂满心愿的圣诞树">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="零点小镇｜12 月 31 日，树下见">
-<meta name="twitter:description" content="挂上一枚心愿，和远方的人听同一首歌。23:59，来树下一起倒数。">
+<meta name="twitter:description" content="挂上一枚心愿，点一首喜欢的歌。23:59，来树下一起倒数。">
 <meta name="twitter:image" content="https://midnight-town.pages.dev/town-share-2027.jpg">
 <link rel="stylesheet" href="/winter.css">
 <link rel="stylesheet" href="/office.css">
@@ -62,6 +64,7 @@
       <canvas id="travelerIcon" width="14" height="14" aria-hidden="true"></canvas>
       <span>当前旅人</span>
       <strong id="travelerCount">—</strong>
+      <button type="button" id="retryRoom" aria-label="重新连接小镇" hidden>点此重连</button>
     </div>
   </div>
   <button type="button" id="openInbox" aria-haspopup="dialog" hidden>✉ 我的新年信</button>
@@ -83,7 +86,7 @@
   <button id="recordToggle" type="button" class="cursor-interaction" aria-label="打开零点电台" aria-expanded="false" aria-controls="playlist" title="零点电台"></button>
   <button id="recordMute" type="button" class="cursor-interaction" aria-label="静音" aria-pressed="false" title="静音"></button>
   <button id="recordNext" type="button" class="cursor-interaction" aria-label="收听电台" title="收听电台"></button>
-  <button type="button" id="radioHint" hidden>♫ 轻点小镇听电台</button>
+  <button type="button" id="radioHint" hidden>♫ 点一首歌</button>
   <section id="playlist" aria-label="零点电台" hidden>
    <header><i aria-hidden="true"></i><strong>零点电台</strong><small id="trackCount"></small><small id="playerState" role="status"></small><button id="closeList" type="button" aria-label="关闭零点电台">×</button></header>
    <div class="nowPlaying">
@@ -122,7 +125,7 @@
 </section>
 <button id="mailMarker" class="emoji" type="button" hidden aria-label="预览挂饰，拖动或按方向键移动，回车确认"></button>
 <div class="shelf">
-  <div class="tip" aria-live="polite"><b id="quota" aria-label="今日已挂数量">今日 0/1</b><span id="sn-tip">拖一个表情到树上，点篮子选更多</span><button class="cursor-interaction" id="mineGo" hidden>定位</button><button class="cursor-interaction" id="sn-edit" hidden>修改</button><button class="cursor-interaction" id="sn-remove" hidden>删除</button><button id="restoreOwn" class="cursor-interaction" hidden>撤销删除</button></div>
+  <div class="tip" aria-live="polite"><b id="quota" aria-label="今日已挂数量">今日 0/3</b><span id="sn-tip">拖一个表情到树上，点篮子选更多</span><button class="cursor-interaction" id="mineGo" hidden>定位</button><button class="cursor-interaction" id="sn-edit" hidden>修改</button><button class="cursor-interaction" id="sn-remove" hidden>删除</button><button id="restoreOwn" class="cursor-interaction" hidden>撤销删除</button></div>
   <div class="goods">
     <button id="more" class="cursor-interaction" aria-label="打开表情篮" aria-expanded="false" aria-controls="sn-tray"><canvas id="sn-basket"></canvas><span class="emoji" aria-hidden="true">🎄🍬</span><b>更多</b></button>
     <div class="rack" role="group" aria-label="常用表情"></div>
@@ -155,7 +158,7 @@
         <label class="region">地区（选填）<select><option value="">不显示</option></select></label>
       </div>
       <small class="dailyHint" id="publishHint">所有访客都能看到祝福和选填信息，请勿填写隐私信息。</small>
-      <small class="dailyPreview">每天一枚 · 北京时间零点更新</small>
+      <small class="dailyPreview">每天三枚 · 删除仍占名额 · 北京时间零点更新</small>
       <div class="moreActions"><button class="wood cursor-interaction" id="sn-unpin" hidden>删除</button><button class="wood cursor-interaction" id="poInstead" type="button">寄私信</button><button class="wood red cursor-interaction" id="sn-send" disabled>挂上祝福</button></div>
     </div>
 
